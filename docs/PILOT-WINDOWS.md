@@ -51,6 +51,8 @@ Khởi chạy go2rtc từ thư mục chứa file cấu hình:
 .\go2rtc.exe -c .\go2rtc.yaml
 ```
 
+Nếu ứng dụng báo **“go2rtc đã nhận camera nhưng không lưu được cấu hình”**, mở `C:\Users\<tên người dùng>\AppData\Local\KidsCamPilot\go2rtc.yaml`, sao lưu file, rồi xóa riêng dòng `streams: {}` (nếu có). Giữ nguyên các phần `api`, `rtsp`, `webrtc`, `srtp`; lưu file và khởi động lại go2rtc. Dòng `{}` dạng flow có thể khiến API không thêm được luồng động vào YAML. Không xóa `streams:` có các luồng con đang dùng.
+
 Giao diện admin Kids-Cam nhận **tên luồng** (ví dụ `la1-cam1`), không nhận URL RTSP. Tạo tên luồng trong go2rtc trước, sau đó đăng nhập admin, tạo lớp, camera và nhập đúng tên luồng đó.
 
 ## Chuẩn bị và chạy

@@ -11,6 +11,19 @@ type ActiveStream = { cameraId: number; controller: AbortController };
 const activeStreams = new Map<number, Set<ActiveStream>>();
 const maxStreamsPerUser = 4;
 const maxStreamsPerServer = 100;
+const maxTimerDelay = 2_147_000_000;
+
+function scheduleAccessExpiryAbort(controller: AbortController, expiresAt: Date | null): (() => void) | undefined {
+  if (!expiresAt) return undefined;
+  let timer: ReturnType<typeof setTimeout>;
+  const checkExpiry = () => {
+    const remaining = expiresAt.getTime() - Date.now();
+    if (remaining <= 0) controller.abort();
+    else timer = setTimeout(checkExpiry, Math.min(remaining, maxTimerDelay));
+  };
+  timer = setTimeout(checkExpiry, Math.min(Math.max(0, expiresAt.getTime() - Date.now()), maxTimerDelay));
+  return () => clearTimeout(timer);
+}
 
 function streamCount(): number {
   let count = 0;
@@ -43,8 +56,14 @@ async function copyUpstreamStream(req: Request, res: Response, cameraId: number,
   res.on('close', () => { if (!res.writableEnded) controller.abort(); });
   let authorized = false;
   let upstream: Awaited<ReturnType<typeof fetch>> | undefined;
+  let cancelExpiryTimer: (() => void) | undefined;
 
   try {
+    const account = await pool.query<{ access_expires_at: Date | null }>(`SELECT access_expires_at FROM users
+      WHERE id = $1 AND status = 'active' AND (role = 'admin' OR (role = 'parent' AND
+        (access_expires_at IS NULL OR access_expires_at > now())))`, [userId]);
+    if (!account.rowCount) { res.sendStatus(401); return; }
+    cancelExpiryTimer = scheduleAccessExpiryAbort(controller, account.rows[0].access_expires_at ? new Date(account.rows[0].access_expires_at) : null);
     // Register the cancellable stream first so a concurrent permission revoke
     // can always find and terminate it.
     if (!await canViewCamera(userId, cameraId)) {
@@ -81,6 +100,7 @@ async function copyUpstreamStream(req: Request, res: Response, cameraId: number,
     if (!res.headersSent) res.sendStatus(502);
     else if (!res.destroyed) res.destroy();
   } finally {
+    cancelExpiryTimer?.();
     userStreams.delete(activeStream);
     if (userStreams.size === 0 && activeStreams.get(userId) === userStreams) activeStreams.delete(userId);
     if (authorized) void recordAccess(userId, 'camera_stream_end', `camera:${cameraId}`, true).catch(() => undefined);

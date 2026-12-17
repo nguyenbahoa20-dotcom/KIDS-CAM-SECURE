@@ -20,7 +20,7 @@ Sao chép `.env.example` thành `.env` trên máy chủ của trường rồi đ
 | `NODE_ENV` | Đặt `production` khi chạy thật để bật cookie `Secure` |
 
 ## 3. Tạo cơ sở dữ liệu và dữ liệu nền
-Sau khi điền `.env`, tạo schema trước khi chạy server:
+Sau khi điền `.env`, tạo/cập nhật schema trước khi chạy server. Lệnh có thể chạy lại sau khi nâng cấp để áp dụng migration mới:
 
 ```powershell
 npm run db:init
@@ -55,6 +55,9 @@ Remove-Variable secure
 - Địa chỉ RTSP và mật khẩu camera chỉ nằm trong file cấu hình của go2rtc trên máy chủ trường (xem `docs/go2rtc.example.yaml`). Không đưa vào repo hay cơ sở dữ liệu.
 - Đăng nhập app bằng tài khoản admin. Tạo lớp, hồ sơ trẻ, camera và nhập tên luồng go2rtc (ví dụ `la1-cam1`) trong trang quản trị. Không dán URL RTSP hoặc mật khẩu camera vào app.
 - Xác minh phụ huynh ngoài hệ thống theo hồ sơ của trường trước khi mời. Chọn trẻ được phép xem rồi tạo link kích hoạt; link chỉ hiện một lần, dùng một lần và hết hạn sau 24 giờ. Gửi qua kênh riêng đã xác minh; app không gửi email và không có đăng ký tự do.
+- Thời hạn link kích hoạt (24 giờ) độc lập với thời hạn tài khoản phụ huynh. Tài khoản mới mặc định 1 năm; admin có thể chọn 90 ngày, 1 năm, 3 năm hoặc không tự hết hạn. Có thể chỉnh ngày hết hạn, hồ sơ được xem, thông tin tên; tài khoản hết hạn không đăng nhập hoặc mở luồng mới được. Luồng đang mở sẽ bị ngắt khi quyền hết hạn.
+- Tài khoản bị thu hồi không thể được mời lại bằng email trùng; admin mở “Chỉnh sửa quyền”, xác minh lại phụ huynh, chọn hồ sơ/hạn quyền rồi chủ động bật “Kích hoạt lại”. Phụ huynh dùng mật khẩu cũ; nếu quên mật khẩu, chưa có quy trình đặt lại trong bản pilot.
+- Để sửa camera khi đổi IP hoặc thông tin ONVIF, dùng “Sửa kết nối”, nhập lại tài khoản chỉ xem và mật khẩu camera. Nguồn mới được tạo trước; chỉ sau khi lưu thành công mới thay alias trong database và thu hồi nguồn cũ. Mật khẩu không được đọc ngược từ go2rtc hay hiện lại trên form.
 - Phụ huynh mở link để tự đặt mật khẩu tối thiểu 12 ký tự. Admin có thể thu hồi tài khoản; phiên đăng nhập bị vô hiệu ngay.
 
 ## 6. Chạy

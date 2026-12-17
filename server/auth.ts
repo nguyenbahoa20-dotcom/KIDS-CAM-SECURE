@@ -16,9 +16,10 @@ export function authRoutes(app: import('express').Express): void {
     const now = Date.now();
     const limit = failures.get(email);
     if (limit && limit.until > now && limit.count >= 5) return res.status(401).json({ error: 'Email hoặc mật khẩu không đúng' });
-    const result = await pool.query('SELECT id, email, password_hash, role, status, name FROM users WHERE email = $1', [email]);
+    const result = await pool.query('SELECT id, email, password_hash, role, status, name, access_expires_at FROM users WHERE email = $1', [email]);
     const user = result.rows[0];
-    const valid = user?.status === 'active'
+    const accessCurrent = !user?.access_expires_at || new Date(user.access_expires_at).getTime() > now;
+    const valid = user?.status === 'active' && accessCurrent
       ? await bcrypt.compare(password, user.password_hash)
       : await bcrypt.compare(password, '$2a$12$C6UzMDM.H6dfI/f/IKcEe.5M4tk7Dl8b5XQj1Z3nK5S7jYkZs4m6K');
     if (!user || !valid) {
@@ -33,7 +34,8 @@ export function authRoutes(app: import('express').Express): void {
     clearLoginIpFailures(req.ip ?? 'unknown');
     await recordAccess(Number(user.id), 'login', 'login', true);
     const id = randomBytes(32).toString('hex');
-    const expires = new Date(now + lifetimeMs);
+    const sessionExpiry = user.access_expires_at ? new Date(user.access_expires_at).getTime() : Number.POSITIVE_INFINITY;
+    const expires = new Date(Math.min(now + lifetimeMs, sessionExpiry));
     await pool.query('INSERT INTO sessions (id, user_id, expires_at) VALUES ($1, $2, $3)', [id, user.id, expires]);
     res.cookie(cookieName, signSessionId(id), { httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production', expires, path: '/' });
     return res.json({ id: user.id, email: user.email, role: user.role, name: user.name });
@@ -51,7 +53,7 @@ declare global { namespace Express { interface Request { user?: { id: number; em
 export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   const id = verifySessionCookie(req.cookies?.[cookieName]);
   if (!id) { res.sendStatus(401); return; }
-  const result = await pool.query("SELECT u.id, u.email, u.role, u.name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = $1 AND s.expires_at > now() AND u.status = 'active'", [id]);
+  const result = await pool.query("SELECT u.id, u.email, u.role, u.name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = $1 AND s.expires_at > now() AND u.status = 'active' AND (u.access_expires_at IS NULL OR u.access_expires_at > now())", [id]);
   if (!result.rowCount) { res.sendStatus(401); return; }
   req.user = result.rows[0]; next();
 }
