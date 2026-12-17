@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $pidFile = Join-Path $repo '.pilot-server.pid'
 if (-not (Test-Path $pidFile)) { Write-Host 'Không tìm thấy tiến trình pilot đang chạy.'; exit 0 }
