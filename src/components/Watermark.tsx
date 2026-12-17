@@ -1,0 +1,2 @@
+import { useEffect, useState } from 'react';
+export default function Watermark({ email }: { email:string }) { const [now,setNow]=useState(new Date()); useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),30000);return()=>window.clearInterval(timer);},[]); return <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden"><span className="rotate-[-24deg] select-none text-center text-lg font-semibold text-white/25">{email}<br />{now.toLocaleString('vi-VN')}</span></div>; }

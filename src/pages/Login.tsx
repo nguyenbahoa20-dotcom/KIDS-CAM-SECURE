@@ -1,0 +1,7 @@
+import { FormEvent, useState } from 'react';
+import { api } from '../api';
+export default function Login({ onLogin }: { onLogin: () => void }) {
+  const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent) { e.preventDefault(); setBusy(true); setError(''); try { await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }); onLogin(); } catch (err) { setError(err instanceof Error ? err.message : 'Đăng nhập không thành công.'); } finally { setBusy(false); } }
+  return <main className="min-h-screen grid place-items-center bg-slate-950 p-6 text-white"><form onSubmit={submit} className="w-full max-w-sm space-y-5 rounded-2xl border border-slate-700 bg-slate-900 p-8"><h1 className="text-2xl font-semibold">Đăng nhập</h1><label className="block space-y-2">Email<input required type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} className="w-full rounded-lg bg-slate-800 p-3" /></label><label className="block space-y-2">Mật khẩu<input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className="w-full rounded-lg bg-slate-800 p-3" /></label>{error&&<p role="alert" className="text-red-300">{error}</p>}<button disabled={busy} className="w-full rounded-lg bg-blue-600 p-3 disabled:opacity-50">{busy?'Đang đăng nhập...':'Đăng nhập'}</button></form></main>;
+}
