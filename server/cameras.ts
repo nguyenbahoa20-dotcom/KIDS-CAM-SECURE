@@ -7,7 +7,7 @@ import { config } from './config.js';
 import { recordAccess } from './audit.js';
 
 const tokenLifetimeMs = 60_000;
-const streamTokens = new Map<string, number>();
+const streamTokens = new Map<string, { userId: number; cameraId: number; expiresAt: number }>();
 
 export function cameraRoutes(app: Express): void {
   app.get('/api/cameras', requireAuth, async (req, res) => {
@@ -30,21 +30,39 @@ export function cameraRoutes(app: Express): void {
       return res.sendStatus(404);
     }
     await recordAccess(req.user!.id, 'camera_stream', `camera:${cameraId}`, true);
-    if (!config.cameraStreamBase) return res.sendStatus(503);
+    if (!config.cameraStreamBase) return res.sendStatus(502);
     const token = randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + tokenLifetimeMs);
-    streamTokens.set(token, expiresAt.getTime());
-    const url = `${config.cameraStreamBase.replace(/\/$/, '')}/api/streams/${token}`;
+    streamTokens.set(token, { userId: req.user!.id, cameraId, expiresAt: expiresAt.getTime() });
+    const url = `/api/streams/${token}`;
     return res.json({ url, expiresAt: expiresAt.toISOString() });
   });
 
-  app.get('/api/streams/:token', (req, res) => {
-    const expiresAt = streamTokens.get(req.params.token);
-    if (!expiresAt || expiresAt <= Date.now()) {
+  app.get('/api/streams/:token', async (req, res) => {
+    const token = streamTokens.get(req.params.token);
+    if (!token || token.expiresAt <= Date.now()) {
       streamTokens.delete(req.params.token);
       return res.sendStatus(404);
     }
     streamTokens.delete(req.params.token);
-    return res.type('text/plain').send('Luồng camera tạm thời chưa khả dụng.');
+    try {
+      const camera = await pool.query<{ rtsp_ref: string }>('SELECT rtsp_ref FROM cameras WHERE id = $1', [token.cameraId]);
+      if (!camera.rowCount || !config.cameraStreamBase) return res.sendStatus(502);
+      const upstreamUrl = new URL('/api/stream.mp4', `${config.cameraStreamBase}/`);
+      upstreamUrl.searchParams.set('src', camera.rows[0].rtsp_ref);
+      const upstream = await fetch(upstreamUrl, { redirect: 'error' });
+      if (!upstream.ok || !upstream.body) {
+        await upstream.body?.cancel();
+        return res.sendStatus(502);
+      }
+      res.status(upstream.status);
+      const contentType = upstream.headers.get('content-type');
+      if (contentType) res.setHeader('Content-Type', contentType);
+      const { Readable } = await import('node:stream');
+      Readable.fromWeb(upstream.body as import('node:stream/web').ReadableStream).pipe(res);
+    } catch {
+      if (!res.headersSent) res.sendStatus(502);
+      else res.destroy();
+    }
   });
 }
