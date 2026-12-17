@@ -1,13 +1,8 @@
+import './test-env.js';
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-
-process.env.NODE_ENV = 'test';
-process.env.PORT ??= '3101';
-process.env.DATABASE_URL = 'postgres://postgres:testpass@localhost:5433/kidscam_test';
-process.env.SESSION_SECRET ??= 'test-secret';
-process.env.SCHOOL_NAME ??= 'Test School';
 
 let seenUrl = '';
 let seenCookie: string | undefined;

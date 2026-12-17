@@ -12,10 +12,15 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('PORT phải là số nguyên từ 1 đến 65535.');
 }
 
+const sessionSecret = process.env.SESSION_SECRET!;
+if (process.env.NODE_ENV === 'production' && Buffer.byteLength(sessionSecret, 'utf8') < 32) {
+  throw new Error('SESSION_SECRET production phải có ít nhất 32 byte ngẫu nhiên.');
+}
+
 export const config = {
   port,
   databaseUrl: process.env.DATABASE_URL!,
-  sessionSecret: process.env.SESSION_SECRET!,
+  sessionSecret,
   schoolName: process.env.SCHOOL_NAME!,
   cameraStreamBase: process.env.CAMERA_STREAM_BASE?.trim().replace(/\/$/, ''),
 };

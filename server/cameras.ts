@@ -7,14 +7,21 @@ import { config } from './config.js';
 import { recordAccess } from './audit.js';
 
 const tokenLifetimeMs = 60_000;
+const maxPendingStreamTokens = 500;
 const streamTokens = new Map<string, { userId: number; cameraId: number; expiresAt: number }>();
+
+function removeExpiredStreamTokens(now: number): void {
+  for (const [token, item] of streamTokens) {
+    if (item.expiresAt <= now) streamTokens.delete(token);
+  }
+}
 
 export function cameraRoutes(app: Express): void {
   app.get('/api/cameras', requireAuth, async (req, res) => {
     const result = await pool.query(`SELECT cam.id::int AS id, cam.name, cam.class_id::int AS "classId"
       FROM cameras cam JOIN classes cls ON cls.id = cam.class_id
       JOIN users u ON u.id = $1
-      WHERE (u.role = 'admin' AND cls.school_id = (SELECT school_id FROM classes WHERE id = cam.class_id))
+      WHERE (u.role = 'admin')
         OR (u.role = 'parent' AND EXISTS (
           SELECT 1 FROM parent_child pc JOIN children ch ON ch.id = pc.child_id
           WHERE pc.parent_id = u.id AND ch.class_id = cam.class_id
@@ -31,8 +38,13 @@ export function cameraRoutes(app: Express): void {
     }
     await recordAccess(req.user!.id, 'camera_stream', `camera:${cameraId}`, true);
     if (!config.cameraStreamBase) return res.sendStatus(502);
+    const now = Date.now();
+    removeExpiredStreamTokens(now);
+    if (streamTokens.size >= maxPendingStreamTokens) {
+      return res.status(429).json({ error: 'Đang có nhiều yêu cầu xem camera. Vui lòng thử lại sau.' });
+    }
     const token = randomBytes(32).toString('hex');
-    const expiresAt = new Date(Date.now() + tokenLifetimeMs);
+    const expiresAt = new Date(now + tokenLifetimeMs);
     streamTokens.set(token, { userId: req.user!.id, cameraId, expiresAt: expiresAt.getTime() });
     const url = `/api/streams/${token}`;
     return res.json({ url, expiresAt: expiresAt.toISOString() });

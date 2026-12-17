@@ -1,13 +1,8 @@
+import './test-env.js';
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
-
-process.env.NODE_ENV = 'test';
-process.env.PORT ??= '3101';
-process.env.DATABASE_URL ??= 'postgres://postgres:testpass@localhost:5433/kidscam_test';
-process.env.SESSION_SECRET ??= 'test-secret';
-process.env.SCHOOL_NAME ??= 'Test School';
 
 const { pool } = await import('./db.js');
 const { app } = await import('./index.js');
