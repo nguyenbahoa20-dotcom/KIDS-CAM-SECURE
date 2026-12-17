@@ -1,0 +1,11 @@
+# Mẫu cấu hình go2rtc cho một trường.
+# SAO CHÉP thành go2rtc.yaml trên máy chủ trường và điền giá trị thật.
+# File go2rtc.yaml thật KHÔNG được commit vào repo.
+api:
+  listen: "127.0.0.1:1984"
+
+streams:
+  la1-cam1:
+    - rtsp://USER:PASSWORD@192.168.1.10:554/stream1
+  lop-b-cam2:
+    - rtsp://USER:PASSWORD@192.168.1.11:554/stream1
