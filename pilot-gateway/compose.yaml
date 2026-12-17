@@ -1,0 +1,22 @@
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:1.22.1
+    container_name: kids-cam-local-test-gateway
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:8889:8889/tcp"
+      - "127.0.0.1:8189:8189/udp"
+    environment:
+      MTX_PATHS_TESTCAMERA_SOURCE: ${CAMERA_RTSP_URL:?Create pilot-gateway/.env with a private camera RTSP URL}
+      MTX_AUTHINTERNALUSERS_0_PASS: ${VIEWER_PASSWORD:?Set a strong local viewer password in pilot-gateway/.env}
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+    # The image entrypoint already runs /mediamtx; pass only the config path.
+    command: ["/mediamtx.yml"]

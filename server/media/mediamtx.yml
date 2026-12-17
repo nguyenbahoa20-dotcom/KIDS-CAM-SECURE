@@ -1,0 +1,54 @@
+logLevel: info
+logDestinations: [stdout]
+logStructured: true
+
+authMethod: http
+authHTTPAddress: http://api:8080/api/v1/media/auth
+authHTTPExclude:
+  - action: api
+authInternalUsers:
+  - user: mtx-control
+    pass: "replace-via-compose-environment"
+    ips: [172.30.10.3]
+    permissions:
+      - action: api
+  - user: any
+    pass:
+    ips: [127.0.0.1, ::1]
+    permissions:
+      - action: api
+
+api: true
+apiAddress: 172.30.10.2:9997
+metrics: false
+pprof: false
+
+rtsp: false
+rtmp: false
+hls: false
+srt: false
+moq: false
+playback: false
+
+webrtc: true
+webrtcAddress: :8889
+webrtcEncryption: false # TLS is terminated by the host reverse proxy.
+webrtcAllowOrigins: [] # Filled from MTX_WEBRTCALLOWORIGINS.
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: ""
+webrtcIPsFromInterfaces: false
+webrtcAdditionalHosts: [] # Filled from MTX_WEBRTCADDITIONALHOSTS.
+webrtcICEServers2: []
+
+pathDefaults:
+  source: publisher
+  record: false
+  maxReaders: 25 # Pilot cap; increase only after measured load testing.
+  overridePublisher: false
+
+paths:
+  all_others:
+    source: publisher
+    record: false
+    maxReaders: 25
+    overridePublisher: false

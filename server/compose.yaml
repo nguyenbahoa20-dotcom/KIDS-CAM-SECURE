@@ -1,0 +1,141 @@
+services:
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kidscam
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in server/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in server/.env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in server/.env}
+    volumes:
+      - kidscam_database:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-kidscam-app-role.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - backend
+
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 8080
+      DATABASE_URL: postgres://kidscam_app:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in server/.env}@database:5432/kidscam
+      APP_KEY: ${APP_KEY:?Set APP_KEY in server/.env}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN in server/.env}
+      SCHOOL_TIMEZONE: ${SCHOOL_TIMEZONE:-Asia/Ho_Chi_Minh}
+      MEDIA_ADAPTER_ENABLED: ${MEDIA_ADAPTER_ENABLED:-false}
+      MEDIA_AUTH_ALLOWED_IP: 172.30.10.2
+      MEDIA_API_URL: http://mediamtx:9997
+      MEDIA_WHEP_PROXY_URL: http://mediamtx:8889
+      MEDIA_API_USER: mtx-control
+      MEDIA_API_PASSWORD: ${MEDIA_API_PASSWORD:?Set MEDIA_API_PASSWORD in server/.env}
+      PUBLIC_MEDIA_BASE_URL: ${PUBLIC_MEDIA_BASE_URL:?Set PUBLIC_MEDIA_BASE_URL in server/.env}
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      backend: {}
+      media:
+        ipv4_address: 172.30.10.3
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+
+  migrate:
+    build: .
+    profiles: [migrate]
+    restart: "no"
+    command: ["node", "src/migrate.js"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://${POSTGRES_USER:?Set POSTGRES_USER in server/.env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in server/.env}@database:5432/kidscam
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+
+  mediamtx:
+    image: bluenviron/mediamtx:1.22.1
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    command: ["/mediamtx.yml"]
+    environment:
+      MTX_AUTHINTERNALUSERS_0_PASS: ${MEDIA_API_PASSWORD:?Set MEDIA_API_PASSWORD in server/.env}
+      MTX_WEBRTCALLOWORIGINS: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN in server/.env}
+      MTX_WEBRTCADDITIONALHOSTS: ${PUBLIC_MEDIA_HOST:?Set PUBLIC_MEDIA_HOST in server/.env}
+    volumes:
+      - ./media/mediamtx.yml:/mediamtx.yml:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8189:8189/udp"
+    networks:
+      media:
+        ipv4_address: 172.30.10.2
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN_HOST: ${PUBLIC_ORIGIN_HOST:?Set PUBLIC_ORIGIN_HOST in server/.env}
+      PUBLIC_MEDIA_HOST: ${PUBLIC_MEDIA_HOST:?Set PUBLIC_MEDIA_HOST in server/.env}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN in server/.env}
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./web:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      mediamtx:
+        condition: service_started
+    networks:
+      backend: {}
+      media: {}
+
+volumes:
+  kidscam_database:
+  caddy_data:
+  caddy_config:
+
+networks:
+  backend:
+    internal: true
+  media:
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24

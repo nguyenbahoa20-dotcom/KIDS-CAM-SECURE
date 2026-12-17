@@ -1,0 +1,51 @@
+logLevel: info
+logDestinations: [stdout]
+readTimeout: 10s
+writeTimeout: 10s
+
+# Local one-operator pilot only. This is not the production identity boundary.
+authMethod: internal
+authInternalUsers:
+  - user: pilot-viewer
+    pass: ""
+    ips: []
+    permissions:
+      - action: read
+        path: testcamera
+
+# Only the browser WebRTC viewer is enabled.
+rtsp: false
+rtmp: false
+hls: false
+webrtc: true
+webrtcAddress: :8889
+webrtcEncryption: false
+webrtcAllowOrigins:
+  - http://127.0.0.1:8889
+  - http://localhost:8889
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: ""
+webrtcIPsFromInterfaces: false
+webrtcAdditionalHosts:
+  - 127.0.0.1
+srt: false
+playback: false
+api: false
+metrics: false
+pprof: false
+moq: false
+
+pathDefaults:
+  record: false
+  sourceOnDemand: true
+  sourceOnDemandStartTimeout: 15s
+  sourceOnDemandCloseAfter: 30s
+  maxReaders: 1
+
+paths:
+  testcamera:
+    # Docker Compose supplies the source from the ignored local .env file.
+    source: publisher
+    record: false
+    sourceOnDemand: true
+    maxReaders: 1

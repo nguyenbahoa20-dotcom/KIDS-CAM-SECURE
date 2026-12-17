@@ -6,3 +6,16 @@ coverage/
 *.log
 .env*
 !.env.example
+pilot-gateway/.env
+!pilot-gateway/.env.example
+server/.portal-local-admin.txt
+windows-app/node_modules/
+windows-app/vendor/
+windows-app/dist/
+windows-app/release/
+windows-app/.cache/
+windows-app/.local-build-cache/
+windows-app/.tmp-build/
+
+# Generated UAT bundles and installers are kept out of source history.
+release-candidate/

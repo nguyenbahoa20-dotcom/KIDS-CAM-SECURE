@@ -1,0 +1,48 @@
+logLevel: info
+logDestinations: [stdout]
+readTimeout: 10s
+writeTimeout: 10s
+
+authMethod: internal
+authInternalUsers:
+  - user: app-viewer
+    pass: ""
+    ips: []
+    permissions:
+      - action: read
+        path: testcamera
+
+rtsp: false
+rtmp: false
+hls: false
+webrtc: true
+webrtcAddress: 127.0.0.1:8899
+webrtcEncryption: false
+webrtcAllowOrigins:
+  - http://127.0.0.1:8899
+webrtcLocalUDPAddress: 127.0.0.1:8199
+webrtcLocalTCPAddress: ""
+webrtcIPsFromInterfaces: false
+webrtcAdditionalHosts:
+  - 127.0.0.1
+srt: false
+playback: false
+api: false
+metrics: false
+pprof: false
+moq: false
+
+pathDefaults:
+  record: false
+  maxReaders: 1
+
+paths:
+  testcamera:
+    source: rtsp://127.0.0.1:554/test-pattern
+    sourceOnDemand: false
+    record: false
+    maxReaders: 1
+    forward:
+      # Safe fallback if the per-launch environment override is absent: loopback port 1.
+      - dest: whips://127.0.0.1:1/cam-placeholder/whip
+        whipBearerToken: ""

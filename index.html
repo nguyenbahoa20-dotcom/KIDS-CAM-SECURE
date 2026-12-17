@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cổng Giám Sát Camera Mầm Non - Kids-Cam Secure</title>
-    <meta name="description" content="Cổng giám sát CCTV trường mầm non bảo mật cao với phân quyền phụ huynh, OSD WebRTC, dynamic watermark và quản trị go2rtc/Cloudflare Tunnel." />
+    <meta name="description" content="Bản demo giao diện CCTV với dữ liệu giả lập. Không có xác thực hoặc luồng camera thật; không dùng để giám sát thực tế." />
     <meta property="og:title" content="Cổng Giám Sát Camera Mầm Non - Kids-Cam Secure" />
-    <meta property="og:description" content="Cổng giám sát CCTV trường mầm non bảo mật cao với phân quyền phụ huynh, OSD WebRTC, dynamic watermark và quản trị go2rtc/Cloudflare Tunnel." />
+    <meta property="og:description" content="Bản demo giao diện CCTV với dữ liệu giả lập. Không có xác thực hoặc luồng camera thật; không dùng để giám sát thực tế." />
     <meta property="og:type" content="website" />
 
     <!-- Google Fonts -->
@@ -109,6 +109,10 @@
   </head>
   <body class="bg-[#070B12] text-slate-100 font-sans min-h-screen antialiased flex flex-col selection:bg-cyan-500 selection:text-black">
 
+    <div role="alert" class="bg-amber-500 px-4 py-2 text-center text-sm font-bold text-black">
+      BẢN DEMO MÔ PHỎNG — Không có đăng nhập, không kết nối camera thật, không dùng để giám sát hoặc bảo vệ trẻ em.
+    </div>
+
     <!-- TOP CONTROL ROOM HEADER -->
     <header class="border-b border-cctv-border bg-[#090E1A]/90 backdrop-blur-md sticky top-0 z-40 px-3 sm:px-6 py-2.5">
       <div class="max-w-[1720px] mx-auto flex flex-wrap items-center justify-between gap-3">
@@ -128,11 +132,11 @@
                 KIDS-CAM <span class="text-cyan-400">SECURE</span>
               </h1>
               <span class="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-cyan-950/80 text-cyan-400 border border-cyan-800/60 hidden sm:inline-block">
-                v2.4-WebRTC
+                BẢN DEMO
               </span>
             </div>
             <p class="text-[11px] text-slate-400 hidden sm:block">
-              Cổng Giám Sát Trực Tuyến Trường Mầm Non Quốc Tế • Chuẩn An Ninh Trẻ Em
+              Giao diện minh họa • Dữ liệu giả lập • Không có kết nối camera
             </p>
           </div>
         </div>
@@ -177,7 +181,7 @@
               class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all text-white bg-cyan-600 shadow-sm shadow-cyan-600/40"
             >
               <i data-lucide="users" class="w-3.5 h-3.5"></i>
-              <span>Phụ Huynh</span>
+              <span>Xem thử: Người xem</span>
             </button>
             <button 
               id="roleAdminBtn"
@@ -185,7 +189,7 @@
               class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all text-slate-400 hover:text-slate-200"
             >
               <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
-              <span>Quản Trị Viên</span>
+              <span>Xem thử: Quản trị</span>
             </button>
           </div>
 
@@ -328,7 +332,7 @@
               <div class="text-[11px] font-mono text-slate-400">TỔNG CAMERA TRƯỜNG</div>
               <div class="text-lg font-bold font-mono text-white flex items-center gap-2">
                 <span id="statCamCount">6/6</span>
-                <span class="text-[10px] text-emerald-400 font-normal">● Online 100%</span>
+                <span class="text-[10px] text-amber-400 font-normal">● Mô phỏng</span>
               </div>
             </div>
           </div>
@@ -351,10 +355,10 @@
               <i data-lucide="radio" class="w-5 h-5"></i>
             </div>
             <div>
-              <div class="text-[11px] font-mono text-slate-400">PHIÊN ĐANG XEM (LIVE)</div>
+              <div class="text-[11px] font-mono text-slate-400">PHIÊN XEM MÔ PHỎNG</div>
               <div class="text-lg font-bold font-mono text-white flex items-center gap-2">
                 <span id="statLiveSessions">3</span>
-                <span class="text-[10px] text-blue-400 font-normal">WebRTC Peer</span>
+                <span class="text-[10px] text-blue-400 font-normal">Không có kết nối thật</span>
               </div>
             </div>
           </div>
@@ -398,7 +402,7 @@
             class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white"
           >
             <i data-lucide="server" class="w-4 h-4"></i>
-            <span>3. Hạ Tầng go2rtc & Cloudflare</span>
+            <span>3. Hạ tầng media (chưa triển khai)</span>
           </button>
           <button 
             id="tabBtnLogs" 
@@ -504,11 +508,11 @@
                   </div>
                   <div>
                     <h3 class="text-sm font-bold font-mono text-white">RE-STREAMER CORE (go2rtc / MediaMTX)</h3>
-                    <p class="text-[11px] text-slate-400">Máy chủ chuyển đổi luồng RTSP sang WebRTC Low-Latency (&lt;200ms)</p>
+                    <p class="text-[11px] text-slate-400">Thiết lập minh họa — chưa kết nối máy chủ media</p>
                   </div>
                 </div>
                 <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-950 text-emerald-400 border border-emerald-800">
-                  ONLINE
+                  DEMO / OFFLINE
                 </span>
               </div>
 
@@ -524,7 +528,7 @@
                 <div class="grid grid-cols-2 gap-3">
                   <div>
                     <label class="block text-slate-400 font-mono text-[11px] mb-1">Server Host IP / Domain:</label>
-                    <input type="text" id="cfgHost" value="cctv-core.mamnon-kidssecure.edu.vn" class="w-full bg-cctv-surface border border-cctv-border rounded-lg p-2 text-white font-mono text-xs" />
+                    <input type="text" id="cfgHost" value="media.example.invalid" class="w-full bg-cctv-surface border border-cctv-border rounded-lg p-2 text-white font-mono text-xs" />
                   </div>
                   <div>
                     <label class="block text-slate-400 font-mono text-[11px] mb-1">WebRTC Port (TCP/UDP ICE):</label>
@@ -574,36 +578,36 @@
                   </div>
                   <div>
                     <h3 class="text-sm font-bold font-mono text-white">CLOUDFLARE TUNNEL (Zero Trust Edge)</h3>
-                    <p class="text-[11px] text-slate-400">Xuất bản video an toàn qua HTTPS mà không cần mở Port Router (NAT Loopback)</p>
+                    <p class="text-[11px] text-slate-400">Thẻ giao diện minh họa — chưa có tunnel hoặc luồng video</p>
                   </div>
                 </div>
                 <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-950 text-emerald-400 border border-emerald-800 flex items-center gap-1">
                   <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                  CONNECTED
+                  DEMO / OFFLINE
                 </span>
               </div>
 
               <div class="space-y-3 text-xs font-mono">
                 <div class="bg-cctv-surface p-3 rounded-lg border border-cctv-border space-y-2">
                   <div class="flex items-center justify-between text-slate-400">
-                    <span>Tunnel Identifier:</span>
-                    <span class="text-slate-200">cctv-kidssecure-prod-tunnel</span>
+                    <span>Mã Tunnel (mẫu):</span>
+                    <span class="text-slate-200">demo-tunnel-not-connected</span>
                   </div>
                   <div class="flex items-center justify-between text-slate-400">
-                    <span>Tunnel UUID:</span>
-                    <span class="text-cyan-400">e8b23c91-4fa2-47d3-8f0a-112cb90145ef</span>
+                    <span>UUID (mẫu):</span>
+                    <span class="text-cyan-400">DEMO-NOT-CONNECTED</span>
                   </div>
                   <div class="flex items-center justify-between text-slate-400">
-                    <span>Public HTTPS Domain:</span>
-                    <span class="text-emerald-400 font-bold">https://cctv.mamnon-kidssecure.edu.vn</span>
+                    <span>Miền HTTPS (minh họa):</span>
+                    <span class="text-amber-400 font-bold">Chưa cấu hình - dữ liệu mô phỏng</span>
                   </div>
                   <div class="flex items-center justify-between text-slate-400">
                     <span>SSL Certificate Status:</span>
-                    <span class="text-emerald-400">VALID (Cloudflare Edge SSL - TLS 1.3 Strict)</span>
+                    <span class="text-amber-400">Chưa kiểm tra - dữ liệu mô phỏng</span>
                   </div>
                   <div class="flex items-center justify-between text-slate-400">
                     <span>Active Edge Connectors:</span>
-                    <span class="text-slate-200">4 Hops (Tokyo, Singapore, Hong Kong, Osaka)</span>
+                    <span class="text-amber-400">Không có connector thật</span>
                   </div>
                 </div>
 
@@ -611,15 +615,15 @@
                 <div class="grid grid-cols-3 gap-2 text-center">
                   <div class="bg-cctv-surface p-2 rounded-lg border border-cctv-border">
                     <div class="text-[10px] text-slate-400">BĂNG THÔNG RA</div>
-                    <div class="text-sm font-bold text-cyan-400 mt-0.5">14.8 Mbps</div>
+                    <div class="text-sm font-bold text-cyan-400 mt-0.5">— (mô phỏng)</div>
                   </div>
                   <div class="bg-cctv-surface p-2 rounded-lg border border-cctv-border">
                     <div class="text-[10px] text-slate-400">ĐỘ TRỄ TRUNG BÌNH</div>
-                    <div class="text-sm font-bold text-emerald-400 mt-0.5">16 ms</div>
+                    <div class="text-sm font-bold text-emerald-400 mt-0.5">— (mô phỏng)</div>
                   </div>
                   <div class="bg-cctv-surface p-2 rounded-lg border border-cctv-border">
                     <div class="text-[10px] text-slate-400">TỶ LỆ MẤT GÓI</div>
-                    <div class="text-sm font-bold text-slate-200 mt-0.5">0.01%</div>
+                    <div class="text-sm font-bold text-slate-200 mt-0.5">— (mô phỏng)</div>
                   </div>
                 </div>
 
@@ -645,7 +649,7 @@
             <div>
               <h3 class="text-sm font-bold text-white font-mono flex items-center gap-2">
                 <i data-lucide="list-collapse" class="w-4 h-4 text-cyan-400"></i>
-                NHẬT KÝ TRUY CẬP REAL-TIME & CẢNH BÁO AN NINH
+                NHẬT KÝ MẪU (DỮ LIỆU MÔ PHỎNG)
               </h3>
               <p class="text-xs text-slate-400">Ghi nhận minh bạch lịch sử phụ huynh xem camera, địa chỉ IP và cảnh báo bất thường</p>
             </div>
@@ -725,15 +729,15 @@
         <div class="flex items-center gap-3">
           <span class="flex items-center gap-1.5 text-emerald-400">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            WebRTC WHIP/WHEP Core Active
+            MÔ PHỎNG CANVAS — OFFLINE
           </span>
           <span>•</span>
-          <span>Zero-Latency Streamer: go2rtc</span>
+          <span>Media gateway: chưa cấu hình</span>
           <span>•</span>
-          <span>Tunnel: Cloudflare Managed</span>
+          <span>Cloud/tunnel: chưa cấu hình</span>
         </div>
         <div>
-          Hệ thống giám sát bảo mật Kids-Cam Secure &copy; 2026. Tuân thủ tiêu chuẩn an toàn thông tin trường học.
+          Prototype giao diện • Không chứng nhận an toàn hoặc tuân thủ pháp luật.
         </div>
       </div>
     </footer>
@@ -823,8 +827,8 @@
           </div>
 
           <div>
-            <label class="block text-slate-400 font-mono mb-1">Đường Dẫn RTSP Substream:</label>
-            <input type="text" id="newCamRtsp" required placeholder="rtsp://admin:SecCam2026@192.168.1.107:554/ch1/sub" class="w-full bg-cctv-surface border border-cctv-border rounded-lg p-2 text-white font-mono text-[11px]" />
+            <label class="block text-slate-400 font-mono mb-1">Trạng thái luồng:</label>
+            <input type="text" id="newCamRtsp" value="Chưa cấu hình — gateway/API chưa được triển khai" disabled class="w-full bg-slate-900 border border-cctv-border rounded-lg p-2 text-slate-400 font-mono text-[11px]" />
           </div>
 
           <div class="p-3 border-t border-cctv-border bg-cctv-surface -mx-4 -mb-4 mt-2 flex items-center justify-end gap-2">
@@ -860,7 +864,7 @@
             </div>
             <div>
               <label class="block text-slate-400 font-mono mb-1">Số Điện Thoại:</label>
-              <input type="text" id="newParentPhone" required placeholder="0987.654.321" class="w-full bg-cctv-surface border border-cctv-border rounded-lg p-2 text-white font-mono" />
+              <input type="text" id="newParentPhone" required placeholder="000-000-0000 (dữ liệu demo)" class="w-full bg-cctv-surface border border-cctv-border rounded-lg p-2 text-white font-mono" />
             </div>
           </div>
 
@@ -899,6 +903,18 @@
     <!-- JAVASCRIPT: APPLICATION CORE LOGIC & SIMULATION ENGINE         -->
     <!-- ============================================================== -->
     <script>
+      // Escape dynamic values before placing them in HTML. Keep inline-handler
+      // arguments JSON-quoted and HTML-escaped so user-entered labels stay data.
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+      }
+
+      function inlineArg(value) {
+        return escapeHtml(JSON.stringify(String(value ?? '')));
+      }
+
       // ==========================================
       // 1. MOCK DATA & APP INITIAL STATE
       // ==========================================
@@ -916,86 +932,74 @@
         cameras: [
           {
             id: 'cam-1',
-            name: 'CAM-01: LỚP MẦM 1 - GÓC HỌC TẬP',
-            code: 'CAM-MAM1-STUDY',
-            location: 'Tầng 1 - Phòng 101',
-            grade: 'Lớp Mầm 1',
-            rtspSub: 'rtsp://admin:SecCam2026@192.168.1.101:554/ch1/sub',
-            rtspMain: 'rtsp://admin:SecCam2026@192.168.1.101:554/ch1/main',
+            name: 'CAM-TEST-01: MÔ HÌNH A',
+            code: 'TEST-CAM-01',
+            location: 'Khu thử nghiệm A',
+            grade: 'Khu thử nghiệm',
             resolution: '1920x1080',
             fps: 30,
             bitrate: 840,
-            status: 'online',
+            status: 'unconfigured',
             type: 'study'
           },
           {
             id: 'cam-2',
-            name: 'CAM-02: LỚP MẦM 1 - KHU ĂN & NGỦ TRƯA',
-            code: 'CAM-MAM1-REST',
-            location: 'Tầng 1 - Phòng 101B',
-            grade: 'Lớp Mầm 1',
-            rtspSub: 'rtsp://admin:SecCam2026@192.168.1.102:554/ch1/sub',
-            rtspMain: 'rtsp://admin:SecCam2026@192.168.1.102:554/ch1/main',
+            name: 'CAM-TEST-02: MÔ HÌNH B',
+            code: 'TEST-CAM-02',
+            location: 'Khu thử nghiệm B',
+            grade: 'Khu thử nghiệm',
             resolution: '1920x1080',
             fps: 30,
             bitrate: 790,
-            status: 'online',
+            status: 'unconfigured',
             type: 'sleep'
           },
           {
             id: 'cam-3',
-            name: 'CAM-03: SÂN CHƠI CỎ & LIÊN HOÀN NGOÀI TRỜI',
-            code: 'CAM-OUTDOOR-PLAY',
-            location: 'Khuôn viên ngoài trời',
-            grade: 'Chung Toàn Trường',
-            rtspSub: 'rtsp://admin:SecCam2026@192.168.1.103:554/ch1/sub',
-            rtspMain: 'rtsp://admin:SecCam2026@192.168.1.103:554/ch1/main',
+            name: 'CAM-TEST-03: MÔ HÌNH NGOẠI CẢNH',
+            code: 'TEST-CAM-03',
+            location: 'Khu mô phỏng ngoài trời',
+            grade: 'Khu thử nghiệm',
             resolution: '1920x1080',
             fps: 30,
             bitrate: 960,
-            status: 'online',
+            status: 'unconfigured',
             type: 'outdoor'
           },
           {
             id: 'cam-4',
-            name: 'CAM-04: BỂ VẦY & VUI CHƠI CÁT NƯỚC',
-            code: 'CAM-WATER-SAND',
-            location: 'Khu vận động thể chất',
-            grade: 'Chung Toàn Trường',
-            rtspSub: 'rtsp://admin:SecCam2026@192.168.1.104:554/ch1/sub',
-            rtspMain: 'rtsp://admin:SecCam2026@192.168.1.104:554/ch1/main',
+            name: 'CAM-TEST-04: MÔ HÌNH C',
+            code: 'TEST-CAM-04',
+            location: 'Khu thử nghiệm C',
+            grade: 'Khu thử nghiệm',
             resolution: '1920x1080',
             fps: 30,
             bitrate: 880,
-            status: 'online',
+            status: 'unconfigured',
             type: 'pool'
           },
           {
             id: 'cam-5',
-            name: 'CAM-05: NHÀ ĂN BÁN TRÚ & BẾP DINH DƯỠNG',
-            code: 'CAM-KITCHEN-EAT',
-            location: 'Tầng Trệt - Khu Bán Trú',
-            grade: 'Khu Dinh Dưỡng',
-            rtspSub: 'rtsp://admin:SecCam2026@192.168.1.105:554/ch1/sub',
-            rtspMain: 'rtsp://admin:SecCam2026@192.168.1.105:554/ch1/main',
+            name: 'CAM-TEST-05: MÔ HÌNH D',
+            code: 'TEST-CAM-05',
+            location: 'Khu thử nghiệm D',
+            grade: 'Khu thử nghiệm',
             resolution: '1280x720',
             fps: 30,
             bitrate: 720,
-            status: 'online',
+            status: 'unconfigured',
             type: 'kitchen'
           },
           {
             id: 'cam-6',
-            name: 'CAM-06: CỔNG ĐÓN TRẺ & SẢNH LỄ TÂN',
-            code: 'CAM-GATE-LOBBY',
-            location: 'Cổng chính số 1',
-            grade: 'Cổng Trường',
-            rtspSub: 'rtsp://admin:SecCam2026@192.168.1.106:554/ch1/sub',
-            rtspMain: 'rtsp://admin:SecCam2026@192.168.1.106:554/ch1/main',
+            name: 'CAM-TEST-06: MÔ HÌNH CỔNG',
+            code: 'TEST-CAM-06',
+            location: 'Khu thử nghiệm cổng',
+            grade: 'Khu thử nghiệm',
             resolution: '1920x1080',
             fps: 30,
             bitrate: 910,
-            status: 'online',
+            status: 'unconfigured',
             type: 'gate'
           }
         ],
@@ -1004,51 +1008,51 @@
         parents: [
           {
             id: 'p1',
-            name: 'Chị Nguyễn Lan Anh',
-            phone: '0912.345.678',
-            email: 'lananh.nguyen@gmail.com',
-            childName: 'Nguyễn Hoàng Bơ',
-            childClass: 'Lớp Mầm 1',
-            teacher: 'Cô Thu Trang & Cô Mai',
+            name: 'Phụ huynh mẫu 01',
+            phone: '000-000-0000',
+            email: 'parent01@example.invalid',
+            childName: 'Trẻ mẫu 01',
+            childClass: 'Khu thử nghiệm 1',
+            teacher: 'Giáo viên mẫu',
             allowedCamIds: ['cam-1', 'cam-2', 'cam-3', 'cam-6'],
             status: 'active',
-            ip: '113.161.45.89'
+            ip: '192.0.2.1'
           },
           {
             id: 'p2',
-            name: 'Anh Trần Quốc Tuấn',
-            phone: '0988.765.432',
-            email: 'tuantran.tech@fpt.com',
-            childName: 'Trần Gia Sóc',
-            childClass: 'Lớp Chồi 2',
-            teacher: 'Cô Ngọc Ánh',
+            name: 'Phụ huynh mẫu 02',
+            phone: '000-000-0000',
+            email: 'parent02@example.invalid',
+            childName: 'Trẻ mẫu 02',
+            childClass: 'Khu thử nghiệm 2',
+            teacher: 'Giáo viên mẫu',
             allowedCamIds: ['cam-3', 'cam-5', 'cam-6'],
             status: 'active',
-            ip: '14.232.180.12'
+            ip: '192.0.2.2'
           },
           {
             id: 'p3',
-            name: 'Chị Lê Hoàng Yến',
-            phone: '0903.112.233',
-            email: 'yenle.designer@gmail.com',
-            childName: 'Lê Thảo Kẹo',
-            childClass: 'Lớp Lá 1',
-            teacher: 'Cô Phương Thảo',
+            name: 'Phụ huynh mẫu 03',
+            phone: '000-000-0000',
+            email: 'parent03@example.invalid',
+            childName: 'Trẻ mẫu 03',
+            childClass: 'Khu thử nghiệm 3',
+            teacher: 'Giáo viên mẫu',
             allowedCamIds: ['cam-3', 'cam-4', 'cam-6'],
             status: 'active',
-            ip: '27.72.61.94'
+            ip: '192.0.2.3'
           },
           {
             id: 'p4',
-            name: 'Anh Hoàng Minh Đức',
-            phone: '0977.889.900',
-            email: 'duc.hoang@vietcombank.com.vn',
-            childName: 'Hoàng Bảo Thỏ',
-            childClass: 'Nhà Trẻ Vàng',
-            teacher: 'Cô Minh Châu',
+            name: 'Phụ huynh mẫu 04',
+            phone: '000-000-0000',
+            email: 'parent04@example.invalid',
+            childName: 'Trẻ mẫu 04',
+            childClass: 'Khu thử nghiệm 4',
+            teacher: 'Giáo viên mẫu',
             allowedCamIds: ['cam-6'],
             status: 'active',
-            ip: '118.69.191.22'
+            ip: '192.0.2.4'
           }
         ],
 
@@ -1057,10 +1061,10 @@
           {
             id: 'log-1',
             time: '08:15:22 - 08/10/2026',
-            parentName: 'Chị Nguyễn Lan Anh',
-            parentPhone: '0912.345.678',
-            cameraName: 'CAM-01: Lớp Mầm 1',
-            ip: '113.161.45.89',
+            parentName: 'Phụ huynh mẫu 01',
+            parentPhone: '000-000-0000',
+            cameraName: 'CAM-TEST-01',
+            ip: '192.0.2.1',
             device: 'Safari Mobile / iPhone 15 Pro',
             duration: '22 phút 15 giây',
             status: 'active',
@@ -1069,10 +1073,10 @@
           {
             id: 'log-2',
             time: '08:24:10 - 08/10/2026',
-            parentName: 'Anh Trần Quốc Tuấn',
-            parentPhone: '0988.765.432',
-            cameraName: 'CAM-03: Sân Chơi Cỏ Ngoài Trời',
-            ip: '14.232.180.12',
+            parentName: 'Phụ huynh mẫu 02',
+            parentPhone: '000-000-0000',
+            cameraName: 'CAM-TEST-03',
+            ip: '192.0.2.2',
             device: 'Chrome 128 / Windows 11',
             duration: '14 phút 02 giây',
             status: 'active',
@@ -1081,10 +1085,10 @@
           {
             id: 'log-3',
             time: '08:30:05 - 08/10/2026',
-            parentName: 'Chị Lê Hoàng Yến',
-            parentPhone: '0903.112.233',
-            cameraName: 'CAM-04: Bể Vầy Trẻ Em',
-            ip: '27.72.61.94',
+            parentName: 'Phụ huynh mẫu 03',
+            parentPhone: '000-000-0000',
+            cameraName: 'CAM-TEST-04',
+            ip: '192.0.2.3',
             device: 'Edge 128 / MacOS Sonoma',
             duration: '8 phút 41 giây',
             status: 'active',
@@ -1093,10 +1097,10 @@
           {
             id: 'log-4',
             time: '07:35:12 - 08/10/2026',
-            parentName: 'Anh Hoàng Minh Đức',
-            parentPhone: '0977.889.900',
-            cameraName: 'CAM-06: Cổng Đón Trẻ',
-            ip: '118.69.191.22',
+            parentName: 'Phụ huynh mẫu 04',
+            parentPhone: '000-000-0000',
+            cameraName: 'CAM-TEST-06',
+            ip: '192.0.2.4',
             device: 'Chrome Mobile / Galaxy S24',
             duration: '52 phút 18 giây',
             status: 'closed',
@@ -1115,23 +1119,29 @@
         if (state.isOffHoursSimulation) {
           return false; // Manually forced off-hours for testing
         }
-        const now = new Date();
-        const day = now.getDay(); // 0 is Sunday, 6 is Saturday
+        const timeParts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+        }).formatToParts(new Date()).reduce((parts, part) => {
+          parts[part.type] = part.value;
+          return parts;
+        }, {});
+        const day = ({ Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 })[timeParts.weekday];
         // If weekend, locked
         if (day === 0 || day === 6) {
           return false;
         }
-        const hours = now.getHours();
-        const minutes = now.getMinutes();
+        const hours = Number(timeParts.hour);
+        const minutes = Number(timeParts.minute);
         const currentMinutes = hours * 60 + minutes;
         const startMinutes = 7 * 60 + 30; // 07:30
         const endMinutes = 17 * 60;       // 17:00
-        return currentMinutes >= startMinutes && currentMinutes <= endMinutes;
+        return currentMinutes >= startMinutes && currentMinutes < endMinutes;
       }
 
       function updateClockAndScheduleBadge() {
-        const now = new Date();
-        const timeStr = now.toTimeString().split(' ')[0];
+        const timeStr = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+        }).format(new Date());
         const clockEl = document.getElementById('systemClock');
         if (clockEl) clockEl.textContent = timeStr;
 
@@ -1207,8 +1217,8 @@
         const select = document.getElementById('parentSelect');
         if (!select) return;
         select.innerHTML = state.parents.map(p => `
-          <option value="${p.id}" ${p.id === state.selectedParentId ? 'selected' : ''}>
-            ${p.name} - ${p.childClass}
+          <option value="${escapeHtml(p.id)}" ${p.id === state.selectedParentId ? 'selected' : ''}>
+            ${escapeHtml(p.name)} - ${escapeHtml(p.childClass)}
           </option>
         `).join('');
       }
@@ -1275,7 +1285,7 @@
               <i data-lucide="shield-alert" class="w-12 h-12 text-amber-400 mx-auto mb-3"></i>
               <h3 class="text-base font-bold text-white font-mono">CHƯA ĐƯỢC CẤP QUYỀN TRUY CẬP CAMERA NÀO</h3>
               <p class="text-xs text-slate-400 mt-2">
-                Tài khoản phụ huynh <strong class="text-cyan-400">${parent.name}</strong> hiện chưa được Ban Quản Trị gán quyền camera lớp. Vui lòng liên hệ nhà trường hoặc chuyển sang quyền Quản Trị Viên để phân quyền thử nghiệm.
+                Tài khoản phụ huynh <strong class="text-cyan-400">${escapeHtml(parent.name)}</strong> hiện chưa được Ban Quản Trị gán quyền camera lớp. Vui lòng liên hệ nhà trường hoặc chuyển sang quyền Quản Trị Viên để phân quyền thử nghiệm.
               </p>
             </div>
           `;
@@ -1299,11 +1309,11 @@
 
         // Build HTML for each camera stream card
         container.innerHTML = displayedCameras.map(cam => `
-          <div class="relative bg-cctv-card border border-cctv-border hover:border-cyan-600/60 rounded-xl overflow-hidden shadow-2xl transition group flex flex-col" id="card-${cam.id}">
+          <div class="relative bg-cctv-card border border-cctv-border hover:border-cyan-600/60 rounded-xl overflow-hidden shadow-2xl transition group flex flex-col" id="card-${escapeHtml(cam.id)}">
             
             <!-- Video Canvas Area -->
-            <div class="relative aspect-video w-full bg-black overflow-hidden flex items-center justify-center select-none" id="player-${cam.id}">
-              <canvas id="canvas-${cam.id}" width="960" height="540" class="w-full h-full object-cover"></canvas>
+            <div class="relative aspect-video w-full bg-black overflow-hidden flex items-center justify-center select-none" id="player-${escapeHtml(cam.id)}">
+              <canvas id="canvas-${escapeHtml(cam.id)}" width="960" height="540" class="w-full h-full object-cover"></canvas>
               
               <!-- Scanline Overlay -->
               <div class="cctv-scanlines absolute inset-0 z-10 pointer-events-none"></div>
@@ -1312,12 +1322,12 @@
               <div class="absolute top-2 left-2 right-2 flex items-center justify-between z-20 pointer-events-none font-mono">
                 <div class="flex items-center gap-1.5 bg-black/70 backdrop-blur-md px-2 py-0.5 rounded border border-white/10 text-[11px] text-white">
                   <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-                  <span class="font-bold text-red-400">● LIVE</span>
+                  <span class="font-bold text-amber-400">● DEMO</span>
                   <span class="text-slate-300">|</span>
-                  <span class="text-cyan-300 font-semibold">${cam.code}</span>
+                  <span class="text-cyan-300 font-semibold">${escapeHtml(cam.code)}</span>
                 </div>
                 <div class="bg-black/70 backdrop-blur-md px-2 py-0.5 rounded border border-white/10 text-[10px] text-emerald-400 hidden sm:block">
-                  WebRTC (P2P &lt;140ms)
+                  Hình ảnh mô phỏng
                 </div>
               </div>
 
@@ -1328,12 +1338,12 @@
               <div class="min-w-0">
                 <div class="font-bold text-white truncate text-xs sm:text-sm font-mono flex items-center gap-1.5">
                   <i data-lucide="camera" class="w-3.5 h-3.5 text-cyan-400 flex-shrink-0"></i>
-                  <span class="truncate">${cam.name}</span>
+                  <span class="truncate">${escapeHtml(cam.name)}</span>
                 </div>
                 <div class="text-[11px] text-slate-400 font-mono flex items-center gap-2">
-                  <span>${cam.location}</span>
+                  <span>${escapeHtml(cam.location)}</span>
                   <span>•</span>
-                  <span class="text-cyan-300">${cam.grade}</span>
+                  <span class="text-cyan-300">${escapeHtml(cam.grade)}</span>
                 </div>
               </div>
 
@@ -1341,7 +1351,7 @@
               <div class="flex items-center gap-1.5 flex-shrink-0 font-mono">
                 <!-- Snapshot Button -->
                 <button 
-                  onclick="captureSnapshot('${cam.id}', '${cam.name}')" 
+                  onclick="captureSnapshot(${inlineArg(cam.id)}, ${inlineArg(cam.name)})"
                   title="Chụp ảnh Snapshot màn hình này (.png)"
                   class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cctv-card border border-cctv-border hover:border-cyan-500 hover:text-cyan-400 text-slate-300 transition"
                 >
@@ -1351,7 +1361,7 @@
 
                 <!-- Fullscreen Button -->
                 <button 
-                  onclick="toggleFullscreen('player-${cam.id}')" 
+                  onclick="toggleFullscreen(${inlineArg(`player-${cam.id}`)})"
                   title="Phóng to toàn màn hình"
                   class="p-1.5 rounded-lg bg-cctv-card border border-cctv-border hover:border-cyan-500 hover:text-cyan-400 text-slate-300 transition"
                 >
@@ -1486,7 +1496,7 @@
           }
 
           // ----------------------------------------------------
-          // CASE 2: LIVE STREAM CLASSROOM RENDERING (TRONG GIỜ)
+          // CASE 2: synthetic Canvas-only preview
           // ----------------------------------------------------
 
           // Background specific to camera type
@@ -1841,14 +1851,14 @@
           }
 
           ctx.fillStyle = '#E2E8F0';
-          ctx.fillText(`RES: ${cam.resolution} | FPS: ${fpsDisplay} | BR: ${bitrateDisplay} Kbps | H.264`, 24, height - 21);
+          ctx.fillText(`MÔ PHỎNG • RES: ${cam.resolution} | FPS: ${fpsDisplay} | BR: ${bitrateDisplay} Kbps`, 24, height - 21);
 
           // Bottom Right Signal & Protocol
           ctx.textAlign = 'right';
           ctx.fillStyle = 'rgba(0,0,0,0.65)';
           ctx.fillRect(width - 240, height - 38, 225, 26);
           ctx.fillStyle = '#34D399';
-          ctx.fillText('LAN: 1000M • SIGNAL: 99%', width - 20, height - 21);
+          ctx.fillText('OFFLINE • DỮ LIỆU GIẢ LẬP', width - 20, height - 21);
 
           ctx.restore();
         }
@@ -2000,15 +2010,15 @@
         tbody.innerHTML = state.cameras.map(cam => `
           <tr class="hover:bg-cctv-surface/60 transition">
             <td class="px-4 py-3">
-              <div class="font-bold text-white">${cam.name}</div>
-              <div class="text-[11px] text-cyan-400">${cam.code}</div>
+              <div class="font-bold text-white">${escapeHtml(cam.name)}</div>
+              <div class="text-[11px] text-cyan-400">${escapeHtml(cam.code)}</div>
             </td>
             <td class="px-4 py-3">
-              <div class="text-slate-200">${cam.location}</div>
-              <div class="text-[11px] text-slate-400">${cam.grade}</div>
+              <div class="text-slate-200">${escapeHtml(cam.location)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(cam.grade)}</div>
             </td>
-            <td class="px-4 py-3 text-[11px] text-slate-400 max-w-xs truncate" title="${cam.rtspSub}">
-              ${cam.rtspSub}
+            <td class="px-4 py-3 text-[11px] text-slate-400 max-w-xs truncate">
+              Chưa cấu hình — gateway/API chưa được triển khai
             </td>
             <td class="px-4 py-3 text-[11px]">
               <div>${cam.resolution} @ ${cam.fps}fps</div>
@@ -2017,15 +2027,15 @@
             <td class="px-4 py-3">
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950 text-emerald-400 border border-emerald-800">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                ONLINE
+                MẪU / CHƯA KẾT NỐI
               </span>
             </td>
             <td class="px-4 py-3 text-right">
               <div class="flex items-center justify-end gap-1.5 font-mono">
-                <button onclick="restartCameraStream('${cam.id}', '${cam.name}')" title="Khởi động lại luồng" class="p-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-400">
+                <button onclick="restartCameraStream(${inlineArg(cam.id)}, ${inlineArg(cam.name)})" title="Khởi động lại luồng" class="p-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-400">
                   <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                 </button>
-                <button onclick="deleteCamera('${cam.id}')" title="Xóa Camera" class="p-1 rounded bg-slate-800 hover:bg-red-900/60 text-red-400">
+                <button onclick="deleteCamera(${inlineArg(cam.id)})" title="Xóa Camera" class="p-1 rounded bg-slate-800 hover:bg-red-900/60 text-red-400">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -2041,14 +2051,14 @@
         tbody.innerHTML = state.parents.map(parent => `
           <tr class="hover:bg-cctv-surface/60 transition font-mono">
             <td class="px-4 py-3">
-              <div class="font-bold text-white">${parent.name}</div>
-              <div class="text-[11px] text-cyan-400">${parent.phone}</div>
-              <div class="text-[10px] text-slate-500">${parent.email}</div>
+              <div class="font-bold text-white">${escapeHtml(parent.name)}</div>
+              <div class="text-[11px] text-cyan-400">${escapeHtml(parent.phone)}</div>
+              <div class="text-[10px] text-slate-500">${escapeHtml(parent.email)}</div>
             </td>
             <td class="px-4 py-3">
-              <div class="text-pink-300 font-semibold">${parent.childName}</div>
-              <div class="text-[11px] text-slate-400">${parent.childClass}</div>
-              <div class="text-[10px] text-slate-500">${parent.teacher}</div>
+              <div class="text-pink-300 font-semibold">${escapeHtml(parent.childName)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(parent.childClass)}</div>
+              <div class="text-[10px] text-slate-500">${escapeHtml(parent.teacher)}</div>
             </td>
             <td class="px-4 py-3">
               <div class="flex items-center gap-1.5 mb-1">
@@ -2057,7 +2067,7 @@
                 </span>
               </div>
               <div class="text-[10px] text-slate-400 truncate max-w-xs">
-                ${parent.allowedCamIds.join(', ')}
+                ${escapeHtml(parent.allowedCamIds.join(', '))}
               </div>
             </td>
             <td class="px-4 py-3">
@@ -2067,7 +2077,7 @@
             </td>
             <td class="px-4 py-3 text-right">
               <div class="flex items-center justify-end gap-1.5">
-                <button onclick="openPermissionModal('${parent.id}')" class="flex items-center gap-1 px-2 py-1 rounded bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 text-[11px]">
+                <button onclick="openPermissionModal(${inlineArg(parent.id)})" class="flex items-center gap-1 px-2 py-1 rounded bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 text-[11px]">
                   <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
                   <span>Phân Quyền</span>
                 </button>
@@ -2110,17 +2120,17 @@
 
         tbody.innerHTML = filtered.map(log => `
           <tr class="hover:bg-cctv-surface/60 transition">
-            <td class="px-4 py-3 text-slate-300">${log.time}</td>
+            <td class="px-4 py-3 text-slate-300">${escapeHtml(log.time)}</td>
             <td class="px-4 py-3">
-              <div class="font-bold text-white">${log.parentName}</div>
-              <div class="text-[11px] text-cyan-400">${log.parentPhone}</div>
+              <div class="font-bold text-white">${escapeHtml(log.parentName)}</div>
+              <div class="text-[11px] text-cyan-400">${escapeHtml(log.parentPhone)}</div>
             </td>
-            <td class="px-4 py-3 text-slate-200 font-semibold">${log.cameraName}</td>
+            <td class="px-4 py-3 text-slate-200 font-semibold">${escapeHtml(log.cameraName)}</td>
             <td class="px-4 py-3">
-              <div class="text-cyan-300 font-bold">${log.ip}</div>
-              <div class="text-[10px] text-slate-400">${log.device}</div>
+              <div class="text-cyan-300 font-bold">${escapeHtml(log.ip)}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(log.device)}</div>
             </td>
-            <td class="px-4 py-3 text-slate-300">${log.duration}</td>
+            <td class="px-4 py-3 text-slate-300">${escapeHtml(log.duration)}</td>
             <td class="px-4 py-3">
               ${log.status === 'active' 
                 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800">
@@ -2128,11 +2138,11 @@
                    </span>`
                 : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400 border border-slate-700">ĐÃ NGẮT</span>`
               }
-              ${log.warning ? `<div class="text-[10px] text-amber-400 mt-1">⚠ ${log.warning}</div>` : ''}
+              ${log.warning ? `<div class="text-[10px] text-amber-400 mt-1">⚠ ${escapeHtml(log.warning)}</div>` : ''}
             </td>
             <td class="px-4 py-3 text-right">
               ${log.status === 'active' 
-                ? `<button onclick="kickUserSession('${log.id}', '${log.parentName}')" class="px-2 py-1 rounded bg-red-950/80 hover:bg-red-900 border border-red-800 text-red-300 text-[11px] transition">
+                ? `<button onclick="kickUserSession(${inlineArg(log.id)}, ${inlineArg(log.parentName)})" class="px-2 py-1 rounded bg-red-950/80 hover:bg-red-900 border border-red-800 text-red-300 text-[11px] transition">
                     Ngắt Phiên
                    </button>`
                 : `<span class="text-slate-600 text-[10px]">--</span>`
@@ -2147,7 +2157,7 @@
       }
 
       function refreshAccessLogs() {
-        showToast('Đã làm mới dữ liệu nhật ký truy cập', 'info');
+        showToast('Bản demo: không có nhật ký truy cập thật để làm mới', 'info');
         renderAccessLogsTable();
       }
 
@@ -2166,12 +2176,15 @@
         const rows = state.accessLogs.map(l => [
           l.id, l.time, l.parentName, l.parentPhone, l.cameraName, l.ip, l.device, l.duration, l.status, l.warning || 'None'
         ]);
+        const csvCell = value => {
+          const text = String(value ?? '');
+          const safeText = /^[=+@\-\t\r]/.test(text) ? `'${text}` : text;
+          return `"${safeText.replace(/"/g, '""')}"`;
+        };
 
-        let csvContent = "data:text/csv;charset=utf-8," 
-          + headers.join(',') + "\n"
-          + rows.map(e => e.map(val => `"${val}"`).join(',')).join("\n");
+        const csvContent = [headers, ...rows].map(row => row.map(csvCell).join(',')).join('\n');
 
-        const encodedUri = encodeURI(csvContent);
+        const encodedUri = `data:text/csv;charset=utf-8,${encodeURIComponent(csvContent)}`;
         const link = document.createElement("a");
         link.setAttribute("href", encodedUri);
         link.setAttribute("download", `KidsCam_Access_Logs_${Date.now()}.csv`);
@@ -2198,10 +2211,10 @@
           const isChecked = parent.allowedCamIds.includes(cam.id);
           return `
             <label class="flex items-center gap-3 p-2 rounded-lg bg-cctv-surface hover:bg-cctv-surface/80 border border-cctv-border cursor-pointer select-none">
-              <input type="checkbox" name="permCam" value="${cam.id}" ${isChecked ? 'checked' : ''} class="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-400 bg-slate-900 border-slate-700" />
+              <input type="checkbox" name="permCam" value="${escapeHtml(cam.id)}" ${isChecked ? 'checked' : ''} class="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-400 bg-slate-900 border-slate-700" />
               <div class="min-w-0">
-                <div class="text-xs font-bold text-white truncate font-mono">${cam.name}</div>
-                <div class="text-[10px] text-slate-400">${cam.location} • ${cam.grade}</div>
+                <div class="text-xs font-bold text-white truncate font-mono">${escapeHtml(cam.name)}</div>
+                <div class="text-[10px] text-slate-400">${escapeHtml(cam.location)} • ${escapeHtml(cam.grade)}</div>
               </div>
             </label>
           `;
@@ -2249,33 +2262,7 @@
 
       function handleAddNewCamera(e) {
         e.preventDefault();
-        const name = document.getElementById('newCamName').value;
-        const code = document.getElementById('newCamCode').value;
-        const location = document.getElementById('newCamLocation').value;
-        const grade = document.getElementById('newCamGrade').value;
-        const rtsp = document.getElementById('newCamRtsp').value;
-
-        const newId = 'cam-' + (state.cameras.length + 1);
-        state.cameras.push({
-          id: newId,
-          name,
-          code,
-          location,
-          grade,
-          rtspSub: rtsp,
-          rtspMain: rtsp.replace('sub', 'main'),
-          resolution: '1920x1080',
-          fps: 30,
-          bitrate: 850,
-          status: 'online',
-          type: 'study'
-        });
-
-        showToast(`Đã thêm camera mới: ${code}`, 'success');
-        closeAddCameraModal();
-        document.getElementById('addCamForm').reset();
-        renderAdminSection();
-        renderParentSection();
+        showToast('Bản demo chưa có API/gateway để thêm camera. Không nhập URL RTSP hoặc mật khẩu vào giao diện này.', 'info');
       }
 
       function deleteCamera(camId) {
@@ -2290,7 +2277,7 @@
       }
 
       function restartCameraStream(camId, name) {
-        showToast(`Đã gửi lệnh khởi động lại luồng RTSP cho: ${name}`, 'info');
+        showToast(`Bản demo: không gửi lệnh tới camera (${name})`, 'info');
       }
 
       // Parent Add Modal
@@ -2311,7 +2298,7 @@
         const childClass = document.getElementById('newParentClass').value;
         const email = document.getElementById('newParentEmail').value;
 
-        const newId = 'p' + (state.parents.length + 1);
+        const newId = `p-${crypto.randomUUID()}`;
         state.parents.push({
           id: newId,
           name,
@@ -2322,7 +2309,7 @@
           teacher: 'Ban Giám Hiệu',
           allowedCamIds: ['cam-6'], // default to gate camera
           status: 'active',
-          ip: '113.161.' + Math.floor(Math.random() * 200) + '.' + Math.floor(Math.random() * 200)
+          ip: '192.0.2.5'
         });
 
         showToast(`Đã tạo tài khoản phụ huynh cho ${name}`, 'success');
@@ -2334,19 +2321,19 @@
 
       // Streamer & Cloudflare configs
       function testRestreamerPing() {
-        showToast('Ping go2rtc API (1984): OK • Độ trễ: 2ms • 0 luồng lỗi', 'success');
+        showToast('Bản demo: chưa có kết nối tới máy chủ go2rtc', 'info');
       }
 
       function saveStreamerConfig() {
-        showToast('Đã cập nhật cấu hình Re-streamer Core', 'success');
+        showToast('Bản demo: cấu hình chưa được lưu vào máy chủ', 'info');
       }
 
       function pingCloudflareTunnel() {
-        showToast('Ping Cloudflare Edge: 4/4 hops HEALTHY • Round-trip: 14.8ms', 'success');
+        showToast('Bản demo: chưa cấu hình Cloudflare Tunnel', 'info');
       }
 
       function restartTunnelService() {
-        showToast('Đã gửi tín hiệu khởi động lại connector Cloudflare Tunnel', 'info');
+        showToast('Bản demo: không có Cloudflare connector để khởi động lại', 'info');
       }
 
       // ==========================================
@@ -2370,7 +2357,7 @@
 
         toast.innerHTML = `
           <i data-lucide="${iconName}" class="w-4 h-4 flex-shrink-0"></i>
-          <span class="flex-1">${message}</span>
+          <span class="flex-1">${escapeHtml(message)}</span>
         `;
 
         container.appendChild(toast);

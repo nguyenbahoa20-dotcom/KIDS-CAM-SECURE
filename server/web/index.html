@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a101b">
+  <title>KidsCam | Camera trường học</title>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="KidsCam trang chủ">
+      <span class="brandmark" aria-hidden="true">K</span>
+      <span class="brand-copy"><b>KidsCam</b><small>HỆ THỐNG CAMERA TRƯỜNG HỌC</small></span>
+    </a>
+    <div class="topbar-context"><span class="context-dot"></span><span>Không gian camera riêng của trường</span></div>
+    <div id="user-tools" class="user-tools"></div>
+  </header>
+
+  <div class="app-layout">
+    <aside id="app-sidebar" class="sidebar" hidden>
+      <div class="school-switcher"><span class="school-avatar">KC</span><span><b id="sidebar-role">KidsCam</b><small id="sidebar-school">Cổng camera an toàn</small></span><span class="switch-chevron">⌄</span></div>
+      <p class="nav-caption">KHÔNG GIAN LÀM VIỆC</p>
+      <nav id="workspace-nav" class="workspace-nav" aria-label="Điều hướng chính">
+        <a href="#parent-panel" data-nav data-role="parent"><span class="nav-icon">▦</span>Camera của tôi</a>
+        <a href="#admin-panel" data-nav data-role="admin"><span class="nav-icon">◫</span>Tổng quan</a>
+        <a href="#camera-section" data-nav data-role="admin"><span class="nav-icon">▣</span>Camera</a>
+        <a href="#users-section" data-nav data-role="admin"><span class="nav-icon">♙</span>Tài khoản & quyền</a>
+        <a href="#schedule-section" data-nav data-role="admin"><span class="nav-icon">◷</span>Lịch xem</a>
+        <a href="#audit-section" data-nav data-role="admin"><span class="nav-icon">≡</span>Nhật ký</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="pilot-mark"><span class="pilot-dot"></span><span><b>Pilot kỹ thuật</b><small>Chỉ camera test không có trẻ</small></span></div>
+        <p>Camera và quyền xem được kiểm tra ở máy chủ. Không mở RTSP ra Internet.</p>
+      </div>
+    </aside>
+
+    <main id="portal-main">
+      <div class="privacy-banner"><span class="privacy-icon">!</span><div><b>Pilot kỹ thuật · dùng camera test không có trẻ</b><span>Âm thanh và ghi hình phải tắt tại nguồn camera/NVR. Giao diện không thay thế quy trình phê duyệt riêng tư của trường.</span></div></div>
+      <div id="local-only-banner" class="local-only-banner" role="note" hidden><b>Portal local · chỉ trên máy này</b><span>Chỉ thử tài khoản, danh mục và phân quyền demo. Chưa kết nối RTSP, chưa có hình và không chia sẻ được cho phụ huynh qua Internet.</span></div>
+      <div id="notice" role="status" aria-live="polite" hidden></div>
+
+      <section id="auth-panel" class="auth-layout card">
+        <div class="auth-aside">
+          <div class="auth-emblem">K</div>
+          <p class="eyebrow">KIDSCAM · PRIVATE PORTAL</p>
+          <h1 id="auth-title">Đăng nhập hệ thống</h1>
+          <p class="muted">Camera chỉ xuất hiện sau khi nhà trường cấp quyền. Mỗi phiên xem được xác thực theo tài khoản và chính sách của trường.</p>
+          <div class="auth-assurance"><span class="assurance-icon">✓</span><span><b>Truy cập có kiểm soát</b><small>Đăng nhập, xác thực hai bước và quyền camera do máy chủ kiểm tra.</small></span></div>
+        </div>
+        <div class="auth-content">
+          <form id="login-form" class="form auth-form">
+            <div><h2>Chào mừng trở lại</h2><p class="muted">Dùng tài khoản do nhà trường cấp.</p></div>
+            <label>Email<input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="ten@email.com"></label>
+            <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="Nhập mật khẩu"></label>
+            <label class="otp-label">Mã xác thực Authenticator<input name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 chữ số"><small>Nếu tài khoản đã bật xác thực hai bước.</small></label>
+            <button class="primary full-button" type="submit">Đăng nhập <span aria-hidden="true">→</span></button>
+            <p class="form-footnote">Cần tài khoản hoặc quên mật khẩu? Liên hệ nhà trường qua kênh chính thức.</p>
+          </form>
+          <form id="invite-form" class="form auth-form" hidden>
+            <div><h2>Kích hoạt tài khoản</h2><p class="muted">Tạo mật khẩu riêng cho tài khoản được nhà trường mời.</p></div>
+            <label>Mật khẩu mới<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="256" placeholder="Tối thiểu 12 ký tự"></label>
+            <button class="primary full-button" type="submit">Kích hoạt tài khoản <span aria-hidden="true">→</span></button>
+          </form>
+          <form id="password-reset-form" class="form auth-form" hidden>
+            <div><h2>Đặt lại mật khẩu</h2><p class="muted">Đặt mật khẩu mới bằng liên kết một lần do nhà trường cấp.</p></div>
+            <label>Mật khẩu mới<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="256" placeholder="Tối thiểu 12 ký tự"></label>
+            <button class="primary full-button" type="submit">Lưu mật khẩu mới <span aria-hidden="true">→</span></button>
+          </form>
+          <div id="mfa-setup" class="mfa-panel" hidden></div>
+        </div>
+      </section>
+
+      <section id="password-change" class="card auth-card" hidden>
+        <div class="page-heading"><div><p class="eyebrow">BẢO VỆ TÀI KHOẢN</p><h1>Đổi mật khẩu tạm thời</h1><p class="muted">Xác minh lại bằng mật khẩu hiện tại; nếu MFA đã bật, nhập thêm mã mới nhất.</p></div></div>
+        <form id="password-change-form" class="form compact-form"><label>Mật khẩu hiện tại<input name="currentPassword" type="password" autocomplete="current-password" maxlength="256" required></label><label>Mã Authenticator (nếu đã bật)<input name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label><label>Mật khẩu mới (ít nhất 12 ký tự)<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label><button class="primary" type="submit">Đổi mật khẩu</button></form>
+      </section>
+
+      <section id="parent-panel" class="workspace-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">KHÔNG GIAN PHỤ HUYNH</p><h1>Camera được cấp quyền</h1><p class="muted">Chọn camera để mở phiên xem trực tiếp. Quyền và lịch xem được kiểm tra trên máy chủ.</p></div><button id="reload-cameras" class="secondary refresh-button"><span aria-hidden="true">↻</span> Làm mới</button></div>
+        <div class="parent-summary"><span class="summary-icon">▣</span><span><strong id="parent-camera-count">—</strong><small>camera đang được cấp quyền cho tài khoản này</small></span><span class="summary-divider"></span><span class="summary-note">Phiên xem trực tiếp · không ghi hình</span></div>
+        <div id="camera-list" class="camera-grid"></div>
+      </section>
+
+      <section id="admin-panel" class="workspace-panel" hidden>
+        <div class="page-heading"><div><p class="eyebrow">QUẢN TRỊ NHÀ TRƯỜNG</p><h1>Trung tâm quản lý camera</h1><p class="muted">Theo dõi nguồn phát, tài khoản và quyền truy cập trong phạm vi trường.</p></div><button id="reload-admin" class="secondary refresh-button"><span aria-hidden="true">↻</span> Làm mới dữ liệu</button></div>
+        <div id="admin-summary" class="metric-grid">
+          <article class="metric-card"><span class="metric-icon blue">▣</span><span><small>Tổng camera</small><strong id="metric-cameras">—</strong></span><em>từ danh mục trường</em></article>
+          <article class="metric-card"><span class="metric-icon green">●</span><span><small>Nguồn đang phát</small><strong id="metric-online">—</strong></span><em>theo MediaMTX</em></article>
+          <article class="metric-card"><span class="metric-icon violet">♙</span><span><small>Tài khoản phụ huynh</small><strong id="metric-parents">—</strong></span><em>đang hoạt động</em></article>
+          <article class="metric-card"><span class="metric-icon amber">◉</span><span><small>Lượt xem hiện tại</small><strong id="metric-viewers">—</strong></span><em>nguồn có thể chưa xác định</em></article>
+        </div>
+        <div class="admin-grid">
+          <article id="schedule-section" class="card admin-card schedule-card"><div class="card-heading"><span class="card-icon">◷</span><div><h2>Lịch và chính sách xem</h2><p>Máy chủ áp dụng lịch cho cả phiên mới và đang mở.</p></div></div><form id="schedule-form" class="form"><label>Múi giờ IANA<input name="timezone" maxlength="100" required placeholder="Asia/Ho_Chi_Minh"></label><div class="time-fields"><label>Bắt đầu<input name="viewingStart" type="time" required></label><label>Kết thúc<input name="viewingEnd" type="time" required></label></div><label class="check-row"><input name="snapshotEnabled" type="checkbox"><span>Cho phép chụp ảnh trên thiết bị</span></label><button class="primary" type="submit">Lưu chính sách</button></form><p class="card-footnote">Snapshot tắt mặc định. Chỉ bật sau khi trường phê duyệt chính sách lưu ảnh.</p></article>
+          <article id="camera-section" class="card admin-card camera-admin-card"><div class="card-heading"><span class="card-icon">▣</span><div><h2>Danh mục camera</h2><p id="camera-admin-help">Thêm camera ở trạng thái tắt; kiểm tra gateway trước khi bật.</p></div></div><form id="camera-form" class="inline-form"><label class="grow">Tên camera<input name="name" maxlength="120" required placeholder="Ví dụ: Camera kiểm thử"></label><button class="primary" type="submit">Thêm camera</button></form><div id="admin-cameras" class="rows"></div><div id="gateway-token-result" class="secret-box" hidden></div></article>
+          <article class="card admin-card invite-card"><div class="card-heading"><span class="card-icon">＋</span><div><h2>Mời tài khoản phụ huynh</h2><p>Lời mời một lần, hết hạn sau 24 giờ.</p></div></div><form id="invite-admin-form" class="form"><label>Email người nhận<input name="email" type="email" maxlength="254" required placeholder="phuhuynh@email.com"></label><button class="secondary" type="submit">Tạo lời mời</button></form><div id="invite-result" class="secret-box" hidden></div><p class="card-footnote">Chỉ gửi qua kênh đã được nhà trường xác minh. Việc tạo tài khoản không tự cấp quyền camera.</p></article>
+          <article id="users-section" class="card admin-card wide users-card"><div class="card-heading"><span class="card-icon">♙</span><div><h2>Tài khoản và quyền camera</h2><p>Quyền xem được lưu và kiểm tra phía máy chủ.</p></div></div><div id="admin-users" class="rows"></div></article>
+          <article id="audit-section" class="card admin-card wide audit-card"><div class="card-heading"><span class="card-icon">≡</span><div><h2>Nhật ký quản trị</h2><p>Các thao tác thành công gần đây.</p></div></div><div id="audit-list" class="rows"></div></article>
+        </div>
+      </section>
+
+      <section id="viewer-panel" class="card viewer" hidden>
+        <div class="viewer-heading"><div><p class="eyebrow">PHIÊN WEBRTC</p><h2 id="viewer-title"></h2></div><div class="viewer-actions"><span class="live-indicator" data-state="connecting"><i></i><span id="viewer-connection-state">Đang chờ hình từ camera</span></span><button id="take-snapshot" class="secondary" type="button">Chụp ảnh có watermark</button><button id="stop-view" class="danger" type="button">Dừng phiên</button></div></div>
+        <div class="video-wrap"><video id="camera-video" autoplay muted playsinline controls></video><div id="watermark" aria-hidden="true"></div></div>
+        <p class="viewer-note"><b>Chỉ nhận hình video.</b> Tắt audio tại camera/NVR trước khi thử. Watermark hỗ trợ truy vết nhưng không ngăn chụp hoặc quay màn hình.</p>
+      </section>
+    </main>
+  </div>
+  <footer>KidsCam · Pilot kỹ thuật · Chỉ thử với camera không có trẻ em</footer>
+</body>
+</html>

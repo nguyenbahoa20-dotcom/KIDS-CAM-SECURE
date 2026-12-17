@@ -1,0 +1,35 @@
+services:
+  # Optional Linux host-network TURN relay for networks that block direct ICE.
+  # Use a public, direct-DNS name; HTTP reverse proxies and tunnels cannot relay TURN.
+  coturn:
+    image: coturn/coturn:4.19.2-r0
+    profiles: [turn]
+    network_mode: host
+    restart: unless-stopped
+    command:
+      - --log-file=stdout
+      # Use TCP for TURN client control; relay endpoints still use the UDP range below.
+      - --no-udp
+      - --no-tls
+      - --no-stun
+      - --listening-port=3478
+      - --min-port=${TURN_RELAY_PORT_MIN:-49152}
+      - --max-port=${TURN_RELAY_PORT_MAX:-49999}
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SHARED_SECRET:?Set TURN_SHARED_SECRET in server/.env}
+      - --realm=${TURN_REALM:?Set TURN_REALM in server/.env}
+      - --no-multicast-peers
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+
+  mediamtx:
+    environment:
+      MTX_WEBRTCICESERVERS2_0_URL: turn:${TURN_PUBLIC_HOST:?Set TURN_PUBLIC_HOST in server/.env}:3478?transport=tcp
+      MTX_WEBRTCICESERVERS2_0_USERNAME: AUTH_SECRET
+      MTX_WEBRTCICESERVERS2_0_PASSWORD: ${TURN_SHARED_SECRET:?Set TURN_SHARED_SECRET in server/.env}
+      MTX_WEBRTCICESERVERS2_0_CLIENTONLY: "true"

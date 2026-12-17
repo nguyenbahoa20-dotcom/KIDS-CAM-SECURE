@@ -1,0 +1,95 @@
+services:
+  database:
+    image: postgres:16-alpine
+    restart: "no"
+    environment:
+      POSTGRES_DB: kidscam
+      POSTGRES_USER: ${POSTGRES_USER:?Run Start-Portal-Local.ps1 first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run Start-Portal-Local.ps1 first}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run Start-Portal-Local.ps1 first}
+    volumes:
+      - kidscam_local_database:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-kidscam-app-role.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - local_backend
+
+  api:
+    build: .
+    restart: "no"
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: 8080
+      DATABASE_URL: postgres://kidscam_app:${APP_DB_PASSWORD:?Run Start-Portal-Local.ps1 first}@database:5432/kidscam
+      APP_KEY: ${APP_KEY:?Run Start-Portal-Local.ps1 first}
+      PUBLIC_ORIGIN: http://localhost:8088
+      SCHOOL_TIMEZONE: ${SCHOOL_TIMEZONE:-Asia/Ho_Chi_Minh}
+      MEDIA_ADAPTER_ENABLED: "false"
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    networks:
+      - local_backend
+
+  migrate:
+    build: .
+    profiles: [migrate]
+    restart: "no"
+    command: ["node", "src/migrate.js"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://${POSTGRES_USER:?Run Start-Portal-Local.ps1 first}:${POSTGRES_PASSWORD:?Run Start-Portal-Local.ps1 first}@database:5432/kidscam
+    depends_on:
+      database:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    networks:
+      - local_backend
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: "no"
+    ports:
+      - "127.0.0.1:8088:80/tcp"
+    volumes:
+      - ./Caddyfile.local:/etc/caddy/Caddyfile:ro
+      - ./web:/srv:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - local_backend
+      - local_frontend
+
+volumes:
+  kidscam_local_database:
+
+networks:
+  local_backend:
+    internal: true
+  local_frontend:
+    driver: bridge
