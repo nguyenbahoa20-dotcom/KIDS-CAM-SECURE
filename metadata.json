@@ -1,6 +1,6 @@
 {
-  "name": "Cổng Giám Sát Camera Mầm Non - Kids-Cam Secure",
-  "description": "Cổng giám sát CCTV trường mầm non bảo mật cao với phân quyền phụ huynh, OSD WebRTC, dynamic watermark và quản trị go2rtc/Cloudflare Tunnel.",
+  "name": "Kids-Cam Secure - Giao diện demo",
+  "description": "Bản demo giao diện CCTV dùng dữ liệu giả lập. Không có xác thực, không kết nối camera hoặc luồng video thật; không dùng trong môi trường vận hành.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

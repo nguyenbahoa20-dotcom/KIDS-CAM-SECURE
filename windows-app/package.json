@@ -1,0 +1,78 @@
+{
+  "name": "kids-cam-local",
+  "version": "0.1.11",
+  "private": true,
+  "description": "Ứng dụng Windows xem thử camera RTSP trong mạng nội bộ",
+  "author": "KIDS-CAM-SECURE",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "fetch:mediamtx": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Fetch-MediaMTX.ps1",
+    "start": "npm run fetch:mediamtx && electron .",
+    "test": "node --test",
+    "dist": "npm run fetch:mediamtx && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "27.0.0-alpha.17"
+  },
+  "overrides": {
+    "tar": "8.0.5"
+  },
+  "build": {
+    "appId": "com.kidscam.localviewer",
+    "productName": "KidsCam Local",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "KidsCam-Local-Setup-${version}-${arch}.${ext}",
+      "sign": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": false,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "include": "build/cleanup-login-item.nsh"
+    },
+    "nativeModules": {
+      "npmRebuild": false
+    },
+    "fileOptions": {
+      "files": [
+        "electron/**/*",
+        "!electron/test/**/*",
+        "package.json"
+      ],
+      "extraResources": [
+        {
+          "from": "vendor/mediamtx.exe",
+          "to": "media/mediamtx.exe"
+        },
+        {
+          "from": "electron/mediamtx.yml",
+          "to": "media/mediamtx.yml"
+        },
+        {
+          "from": "electron/mediamtx-remote.yml",
+          "to": "media/mediamtx-remote.yml"
+        },
+        {
+          "from": "vendor/MEDIAMTX-LICENSE.txt",
+          "to": "media/MEDIAMTX-LICENSE.txt"
+        }
+      ]
+    }
+  }
+}

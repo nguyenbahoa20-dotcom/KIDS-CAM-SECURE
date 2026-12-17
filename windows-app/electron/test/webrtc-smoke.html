@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>KidsCam MediaMTX WebRTC smoke</title></head>
+<body>
+<canvas id="pattern" width="640" height="360"></canvas>
+<video id="viewer" autoplay muted playsinline></video>
+<script>
+const media = new URLSearchParams(location.search).get('media');
+const path = new URLSearchParams(location.search).get('path');
+const report = async result => {
+  await fetch('/report', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(result)
+  });
+};
+const waitForIce = async pc => {
+  if (pc.iceGatheringState === 'complete') return;
+  await Promise.race([
+    new Promise(resolve => {
+      const listener = () => {
+        if (pc.iceGatheringState === 'complete') {
+          pc.removeEventListener('icegatheringstatechange', listener);
+          resolve();
+        }
+      };
+      pc.addEventListener('icegatheringstatechange', listener);
+    }),
+    new Promise(resolve => setTimeout(resolve, 5000))
+  ]);
+};
+const auth = token => 'Bearer ' + token;
+const canvas = document.querySelector('#pattern');
+const context = canvas.getContext('2d');
+let frame = 0;
+const draw = () => {
+  context.fillStyle = 'hsl(' + (frame % 360) + ' 55% 35%)';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = '#fff';
+  context.font = 'bold 38px sans-serif';
+  context.fillText('SYNTHETIC TEST VIDEO', 45, 160);
+  context.font = '24px monospace';
+  context.fillText('frame ' + frame++, 45, 205);
+  requestAnimationFrame(draw);
+};
+draw();
+(async () => {
+  let publisher;
+  let viewer;
+  let stream;
+  try {
+    stream = canvas.captureStream(12);
+    publisher = new RTCPeerConnection({ iceServers: [] });
+    publisher.addTrack(stream.getVideoTracks()[0], stream);
+    await publisher.setLocalDescription(await publisher.createOffer());
+    await waitForIce(publisher);
+    const sections = publisher.localDescription.sdp.match(/^m=/gm) || [];
+    if (sections.length !== 1 || !/^m=video /m.test(publisher.localDescription.sdp)) throw new Error('publisher_offer_not_video_only');
+
+    const publishResponse = await fetch(media + '/' + path + '/whip', {
+      method: 'POST',
+      headers: {
+        Authorization: auth('test-only-publish-token'),
+        'Content-Type': 'application/sdp'
+      },
+      body: publisher.localDescription.sdp
+    });
+    if (publishResponse.status !== 201) throw new Error('whip_http_' + publishResponse.status);
+    await publisher.setRemoteDescription({ type: 'answer', sdp: await publishResponse.text() });
+
+    const video = document.querySelector('#viewer');
+    const firstFrame = new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('viewer_video_frame_timeout')), 18000);
+      const check = () => {
+        if (video.videoWidth > 0 && video.videoHeight > 0 && video.currentTime > 0) {
+          clearTimeout(timeout);
+          resolve();
+          return;
+        }
+        requestAnimationFrame(check);
+      };
+      video.addEventListener('playing', check, { once: true });
+      setTimeout(check, 0);
+    });
+    viewer = new RTCPeerConnection({ iceServers: [] });
+    viewer.addTransceiver('video', { direction: 'recvonly' });
+    viewer.addEventListener('track', event => {
+      video.srcObject = event.streams[0] || new MediaStream([event.track]);
+      video.play().catch(() => {});
+    });
+    await viewer.setLocalDescription(await viewer.createOffer());
+    await waitForIce(viewer);
+    const viewResponse = await fetch(media + '/' + path + '/whep', {
+      method: 'POST',
+      headers: {
+        Authorization: auth('test-only-view-token'),
+        'Content-Type': 'application/sdp'
+      },
+      body: viewer.localDescription.sdp
+    });
+    if (viewResponse.status !== 201) throw new Error('whep_http_' + viewResponse.status);
+    await viewer.setRemoteDescription({ type: 'answer', sdp: await viewResponse.text() });
+    await firstFrame;
+    const snapshot = document.createElement('canvas');
+    snapshot.width = video.videoWidth;
+    snapshot.height = video.videoHeight;
+    snapshot.getContext('2d').drawImage(video, 0, 0, snapshot.width, snapshot.height);
+    const png = await new Promise(resolve => snapshot.toBlob(resolve, 'image/png'));
+    if (!png || png.size < 128) throw new Error('webrtc_video_snapshot_png_failed');
+    await report({
+      ok: true,
+      videoWidth: video.videoWidth,
+      videoHeight: video.videoHeight,
+      currentTime: video.currentTime,
+      snapshotBytes: png.size
+    });
+    const disconnectedState = await new Promise((resolve, reject) => {
+      const finish = state => {
+        clearTimeout(timeout);
+        viewer.removeEventListener('connectionstatechange', inspect);
+        resolve(state);
+      };
+      const inspect = () => {
+        if (['disconnected', 'failed', 'closed'].includes(viewer.connectionState)) finish(viewer.connectionState);
+      };
+      const timeout = setTimeout(() => {
+        viewer.removeEventListener('connectionstatechange', inspect);
+        reject(new Error('viewer_revocation_timeout'));
+      }, 15000);
+      viewer.addEventListener('connectionstatechange', inspect);
+      inspect();
+    });
+    const revocationResponse = await fetch('/report-revoked', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ok: true, connectionState: disconnectedState })
+    });
+    if (!revocationResponse.ok) throw new Error('revocation_report_failed');
+  } catch (error) {
+    const failure = { ok: false, error: String(error && error.message || error).slice(0, 160) };
+    await report(failure).catch(() => {});
+    await fetch('/report-revoked', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(failure)
+    }).catch(() => {});
+  } finally {
+    if (publisher) publisher.close();
+    if (viewer) viewer.close();
+    if (stream) stream.getTracks().forEach(track => track.stop());
+  }
+})();
+</script>
+</body>
+</html>

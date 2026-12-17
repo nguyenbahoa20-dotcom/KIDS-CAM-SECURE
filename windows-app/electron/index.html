@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:*; frame-src http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>KidsCam Local</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./renderer.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="KidsCam Local"><span class="brand-mark">K</span><span><b>KidsCam Local</b><small>CAMERA GATEWAY · WINDOWS</small></span></a>
+    <div class="topbar-meta"><span class="local-lock">⌑</span><span>Gateway này chỉ kết nối tới camera trong mạng nội bộ</span></div>
+    <div id="statusPill" class="status-pill" data-state="stopped"><span class="status-dot"></span><span id="statusText">Chưa cấu hình camera</span></div>
+  </header>
+
+  <main>
+    <section class="notice" role="note"><span class="notice-icon">!</span><div><strong>Chỉ kiểm thử với camera không có trẻ em</strong><span>Local preview chỉ mở trên máy này. Nếu cấu hình gửi tới portal, gateway sẽ chủ động gửi luồng ra server trường; hãy tắt audio tại camera/NVR trước khi thử. App không ghi hình và không mở cổng truy cập camera từ Internet.</span></div></section>
+
+    <div class="workspace-grid">
+      <section id="setupCard" class="card setup-card">
+        <div class="section-heading">
+          <div><p class="eyebrow">CẤU HÌNH NGUỒN CAMERA</p><h1>Kết nối camera test</h1><p class="muted">Thông tin được lưu mã hóa bằng Windows DPAPI trên tài khoản hiện tại.</p></div>
+          <button id="configureButton" class="button button-secondary hidden" type="button">Sửa cấu hình</button>
+        </div>
+        <div class="connection-flow" aria-label="Luồng kết nối"><span><i>01</i>RTSP trong LAN</span><b>→</b><span><i>02</i>Gateway</span><b>→</b><span><i>03</i>Xem tại máy</span></div>
+        <form id="cameraForm" class="form-grid" autocomplete="off">
+          <div class="form-section-title"><span>01</span><div><b>Nguồn RTSP</b><small>Camera phải nằm trong mạng nội bộ của máy gateway.</small></div></div>
+          <label class="field field-host"><span>Địa chỉ IP nội bộ</span><input id="host" name="host" inputmode="decimal" placeholder="192.168.1.50" autocomplete="off" required><small>Không nhập địa chỉ camera public hoặc hostname.</small></label>
+          <label class="field field-port"><span>Cổng RTSP</span><input id="port" name="port" type="number" min="1" max="65535" value="554" required><small>Thường dùng cổng 554.</small></label>
+          <label class="field field-path"><span>Đường dẫn luồng</span><input id="streamPath" name="streamPath" value="/Streaming/channels/102" autocomplete="off" required><small>Luồng phụ Hikvision thường kết thúc bằng 102.</small></label>
+          <label class="field"><span>Tài khoản chỉ có quyền xem</span><input id="username" name="username" autocomplete="off" required placeholder="Tài khoản camera"></label>
+          <label class="field"><span>Mật khẩu camera</span><input id="password" name="password" type="password" autocomplete="new-password" required placeholder="Nhập lại khi lưu cấu hình"><small>Không hiển thị lại sau khi lưu.</small></label>
+
+          <details id="remoteSettings" class="remote-box">
+            <summary><span class="remote-symbol">⇧</span><span><b>Gửi camera thử lên portal trường</b><small>Tùy chọn · chỉ bật khi đã có server HTTPS và token theo camera</small></span><span class="remote-chevron">⌄</span></summary>
+            <div class="remote-content">
+              <p>Gateway chỉ khởi tạo kết nối đi ra. Trước khi gửi, app xác thực RTSP và kiểm tra SDP một lần; bước này không thay thế việc tắt audio tại nguồn.</p>
+              <label class="field"><span>URL WHIP HTTPS do portal cấp</span><input id="remoteWhipUrl" autocomplete="off" placeholder="https://media.ten-truong.vn/cam-.../whip"></label>
+              <label class="field"><span>Token gateway</span><input id="remoteToken" type="password" autocomplete="new-password" placeholder="Dán token một lần từ portal"></label>
+              <label id="keepRemoteTokenRow" class="remote-consent hidden"><input id="keepRemoteToken" type="checkbox"><span>Giữ token đã lưu trên máy nếu URL không đổi. Token không hiện lại trong ứng dụng.</span></label>
+              <button id="removeRemoteButton" class="button button-quiet" type="button">Chỉ xem trên máy này, không gửi lên portal</button>
+              <label class="remote-consent"><input id="remoteConsent" type="checkbox"><span>Tôi xác nhận đây là camera test trong phòng trống, đã tắt audio tại camera/NVR và dùng tài khoản chỉ xem.</span></label>
+            </div>
+          </details>
+          <div class="form-actions"><button id="saveButton" class="button button-primary" type="submit">Lưu cấu hình</button><button id="cancelConfigureButton" class="button button-secondary hidden" type="button">Hủy</button><span id="formMessage" class="form-message" role="status"></span></div>
+        </form>
+        <div id="savedState" class="saved-state hidden"><span class="saved-icon">✓</span><span><strong>Cấu hình đã lưu an toàn</strong><small id="savedDescription">Thông tin bí mật được mã hóa bằng Windows DPAPI.</small></span></div>
+        <div class="actions-row"><div class="primary-actions"><button id="startButton" class="button button-primary button-large" type="button" disabled>Mở camera</button><button id="stopButton" class="button button-secondary button-large" type="button" disabled>Dừng gateway</button></div><button id="forgetButton" class="button button-quiet" type="button" disabled>Xóa cấu hình</button></div>
+      </section>
+
+      <div class="preview-column">
+        <section id="emptyViewer" class="card empty-viewer">
+          <div class="preview-topline"><span class="eyebrow">XEM TRỰC TIẾP · CỤC BỘ</span><span class="local-badge"><i></i><span id="previewConnectionLabel">Chỉ trên máy này</span></span></div>
+          <div class="empty-frame"><div class="empty-camera-icon">▣</div><b id="emptyViewerTitle">Sẵn sàng kiểm tra camera</b><span id="emptyViewerText">Nhập thông tin camera ở khung bên trái, sau đó mở phiên xem thử.</span><button id="emptyConfigureButton" class="button button-secondary" type="button">Cấu hình camera</button></div>
+          <div class="preview-facts"><span><i class="fact-dot green"></i>Không ghi hình</span><span><i class="fact-dot blue"></i>RTSP chỉ trong LAN</span><span><i class="fact-dot gray"></i>Không mở Internet vào camera</span></div>
+        </section>
+
+        <section id="viewerCard" class="card viewer-card hidden">
+          <div class="viewer-heading"><div><p class="eyebrow">LUỒNG CAMERA</p><h2>Camera test</h2></div><span class="local-badge"><i></i><span id="viewerBadge">Chỉ trên máy này</span></span></div>
+          <div class="video-frame"><div id="viewerLoading" class="viewer-loading"><div class="spinner"></div><strong>Đang mở trình xem cục bộ</strong><p>Chưa xác nhận khung hình cho tới khi video xuất hiện.</p></div><iframe id="viewer" title="Luồng camera test" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="no-referrer"></iframe></div>
+          <p class="viewer-help">Nếu chưa có hình: kiểm tra nguồn điện, IP, đường dẫn luồng và tài khoản chỉ xem. Không gửi RTSP URL hoặc mật khẩu qua chat.</p>
+        </section>
+
+        <section id="startupCard" class="card startup-card hidden"><div class="section-heading"><div><p class="eyebrow">TÙY CHỌN KHỞI ĐỘNG</p><h2>Mở gateway khi đăng nhập Windows</h2></div><span class="setting-icon">⚙</span></div><label class="startup-toggle"><input id="autoStartAtLogin" type="checkbox"><span><strong>Tự mở app và kết nối camera sau khi đăng nhập</strong><small>Không chạy trước khi có người dùng đăng nhập; đây chưa phải Windows Service.</small></span></label><p id="startupMessage" class="form-message" role="status"></p></section>
+      </div>
+    </div>
+
+    <details class="privacy-details"><summary>Quyền riêng tư và giới hạn pilot</summary><ul><li>RTSP chỉ kết nối tới IPv4 riêng do bạn nhập; viewer local chỉ bind vào 127.0.0.1.</li><li>Không có ghi hình, mic control, PTZ hoặc snapshot. Tắt audio trên camera/NVR trước khi thử.</li><li>Remote WHIP chỉ gửi tới server do trường quản lý khi bạn nhập URL/token và xác nhận. Gateway chưa phải dịch vụ chạy trước khi đăng nhập Windows.</li><li>Chỉ dùng camera thử nghiệm ở phòng trống; không dùng hình ảnh trẻ em.</li></ul></details>
+  </main>
+  <footer>KidsCam Local · Gateway thử nghiệm · Một camera trên máy này</footer>
+</body>
+</html>
