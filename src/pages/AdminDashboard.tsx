@@ -113,12 +113,27 @@ export default function AdminDashboard({ viewer, onLogout }: { viewer: Viewer; o
     const form = new FormData(event.currentTarget);
     if (parentEditReactivate && !window.confirm(`Kích hoạt lại ${editingParent.name || editingParent.email} với quyền xem ${parentEditChildren.length} hồ sơ trẻ? Tài khoản sẽ đăng nhập lại bằng mật khẩu cũ.`)) return;
     try {
-      await api(`/api/admin/parents/${editingParent.id}`, { method: 'PUT', body: JSON.stringify({
+      const saved = await api(`/api/admin/parents/${editingParent.id}`, { method: 'PUT', body: JSON.stringify({
         name: form.get('name'), accessExpiresAt: parentEditUnlimited ? null : new Date(parentEditExpiry).toISOString(),
         childIds: parentEditChildren, reactivate: parentEditReactivate,
       }) });
-      setNotice(parentEditReactivate ? 'Đã cập nhật và kích hoạt lại tài khoản. Phụ huynh dùng mật khẩu cũ để đăng nhập.' : 'Đã cập nhật tài khoản, hạn quyền và hồ sơ trẻ được phép xem.');
-      setEditingParent(null); await refresh();
+      const expectedStatus = parentEditReactivate ? 'active' : editingParent.status;
+      if (saved.status !== expectedStatus) {
+        throw new Error(parentEditReactivate
+          ? 'Máy chủ chưa xác nhận trạng thái Đang hoạt động. Tài khoản chưa được coi là đã kích hoạt; hãy tải lại trang hoặc cập nhật máy chủ.'
+          : 'Máy chủ chưa xác nhận trạng thái tài khoản đã lưu. Hãy tải lại trang trước khi tiếp tục.');
+      }
+      const updatedChildren = children.filter(child => parentEditChildren.includes(child.id));
+      setParents(current => current.map(parent => parent.id === editingParent.id ? {
+        ...parent,
+        name: String(form.get('name')),
+        status: saved.status,
+        accessExpiresAt: saved.accessExpiresAt ?? null,
+        children: updatedChildren.map(child => ({ id: child.id, name: child.name, classId: child.classId, className: child.className })),
+      } : parent));
+      setNotice(parentEditReactivate ? 'Đã xác nhận trạng thái Đang hoạt động và cập nhật quyền. Phụ huynh đăng nhập lại bằng mật khẩu cũ.' : 'Đã cập nhật tài khoản, hạn quyền và hồ sơ trẻ được phép xem.');
+      setEditingParent(null);
+      await refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Không cập nhật được tài khoản phụ huynh.'); }
   }
   async function updateCamera(event: FormEvent<HTMLFormElement>) {

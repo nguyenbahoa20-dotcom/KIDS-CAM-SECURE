@@ -15,6 +15,7 @@ This file is the shared continuation note for Claude Code and other contributors
 - Added camera connection editing. It creates a separate new stream, probes for an MP4 response, updates the camera row only after the new source responds, then removes the old alias. A failed probe leaves the old camera source in place. Camera credentials are never read back into the UI or stored in the app database.
 - Added parent access expiration (`users.access_expires_at`), default invitation duration of one year, presets (90 days, 1 year, 3 years, no expiry), and a custom expiration date.
 - Added admin editing of parent name, expiry, and child ACLs, plus explicit confirmation before reactivating a disabled account. Disabled-email invite attempts now explain that the existing account must be edited instead of inviting a duplicate.
+- Hardened reactivation feedback: the parent update endpoint returns the persisted status from `UPDATE ... RETURNING`; the UI refuses to show success/close the editor unless the server confirms the expected status, and immediately updates the local parent row before refreshing the rest of the dashboard.
 - Enforced expiry at login, on authenticated requests, and for already-open camera streams.
 - Updated deployment and Windows pilot guidance. `schema.sql` adds the new column idempotently; run `npm run db:init` during deployment before starting the updated server.
 

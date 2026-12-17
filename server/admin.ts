@@ -438,7 +438,12 @@ export function adminRoutes(app: Express): void {
         return res.status(409).json({ error: 'Chỉ tài khoản đã thu hồi mới cần kích hoạt lại.' });
       }
       const newStatus = reactivate ? 'active' : status;
-      await client.query('UPDATE users SET name = $1, access_expires_at = $2, status = $3 WHERE id = $4', [name, expiry, newStatus, parentId]);
+      const saved = await client.query(`UPDATE users SET name = $1, access_expires_at = $2, status = $3
+        WHERE id = $4 RETURNING status, access_expires_at AS "accessExpiresAt"`, [name, expiry, newStatus, parentId]);
+      if (!saved.rowCount) {
+        await client.query('ROLLBACK');
+        return res.sendStatus(404);
+      }
       await client.query('DELETE FROM parent_child WHERE parent_id = $1', [parentId]);
       for (const childId of childIds) {
         await client.query('INSERT INTO parent_child (parent_id, child_id) VALUES ($1, $2)', [parentId, childId]);
@@ -450,7 +455,7 @@ export function adminRoutes(app: Express): void {
       }
       await client.query('COMMIT');
       revokeStreamsForUser(parentId);
-      return res.sendStatus(204);
+      return res.json({ status: saved.rows[0].status, accessExpiresAt: saved.rows[0].accessExpiresAt });
     } catch {
       await client.query('ROLLBACK').catch(() => undefined);
       return res.status(500).json({ error: 'Không cập nhật được tài khoản phụ huynh.' });
