@@ -19,4 +19,5 @@ export const config = {
   databaseUrl: process.env.DATABASE_URL!,
   sessionSecret: process.env.SESSION_SECRET!,
   schoolName: process.env.SCHOOL_NAME!,
+  cameraStreamBase: process.env.CAMERA_STREAM_BASE,
 };
