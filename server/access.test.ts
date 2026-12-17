@@ -1,10 +1,7 @@
+import './test-env.js';
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 
-process.env.PORT ??= '3101';
-process.env.DATABASE_URL ??= 'postgres://postgres:testpass@localhost:5433/kidscam_test';
-process.env.SESSION_SECRET ??= 'test-secret';
-process.env.SCHOOL_NAME ??= 'Test School';
 
 const { pool, initDb } = await import('./db.js');
 const { canViewCamera } = await import('./access.js');

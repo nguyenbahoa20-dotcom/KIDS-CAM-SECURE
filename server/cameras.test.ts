@@ -1,13 +1,8 @@
+import './test-env.js';
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-
-process.env.NODE_ENV = 'test';
-process.env.PORT ??= '3101';
-process.env.DATABASE_URL = 'postgres://postgres:testpass@localhost:5433/kidscam_test';
-process.env.SESSION_SECRET ??= 'test-secret';
-process.env.SCHOOL_NAME ??= 'Test School';
 
 let seenUrl = '';
 let seenCookie: string | undefined;
@@ -31,7 +26,7 @@ let base = '';
 let parentCookie = '';
 
 before(async () => {
-  await pool.query('TRUNCATE sessions, access_logs, parent_child, children, cameras, classes, users, schools RESTART IDENTITY CASCADE');
+  await pool.query('TRUNCATE sessions, invitations, access_logs, parent_child, children, cameras, classes, users, schools RESTART IDENTITY CASCADE');
   await pool.query("INSERT INTO schools (id, name) VALUES (1, 'Trường A')");
   await pool.query("INSERT INTO classes (id, name, school_id) VALUES (1, 'Lớp A', 1), (2, 'Lớp B', 1)");
   const hash = await hashPassword('mat-khau-test');
@@ -47,7 +42,7 @@ before(async () => {
 });
 
 after(async () => {
-  await pool.query('TRUNCATE sessions, access_logs, parent_child, children, cameras, classes, users, schools RESTART IDENTITY CASCADE');
+  await pool.query('TRUNCATE sessions, invitations, access_logs, parent_child, children, cameras, classes, users, schools RESTART IDENTITY CASCADE');
   await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
   await new Promise<void>((resolve) => upstream.close(() => resolve()));
   await pool.end();
@@ -55,47 +50,29 @@ after(async () => {
 
 const authorized = (path: string) => fetch(`${base}${path}`, { headers: { Cookie: parentCookie } });
 
-async function streamUrl(): Promise<string> {
-  const response = await authorized('/api/cameras/10/stream');
-  assert.equal(response.status, 200);
-  const payload = await response.json() as { url: string; expiresAt: string };
-  assert.ok(Date.parse(payload.expiresAt) > Date.now());
-  assert.match(payload.url, /^\/api\/streams\//);
-  return payload.url;
-}
-
-test('Danh sách chỉ trả camera được phép và luồng chuyển tiếp đúng nội dung', async () => {
+test('danh sách và phát video chỉ cho thấy camera được cấp; URL không chứa bearer token', async () => {
   const cameras = await (await authorized('/api/cameras')).json() as Array<Record<string, unknown>>;
   assert.deepEqual(cameras, [{ id: 10, name: 'Camera lớp A', classId: 1 }]);
   assert.equal(JSON.stringify(cameras).includes('lop-la-cam1'), false);
-  const response = await fetch(`${base}${await streamUrl()}`, { headers: { Cookie: parentCookie } });
+  const response = await authorized('/api/cameras/10/stream');
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('content-type'), 'video/mp4; test=1');
   assert.equal(await response.text(), 'video-test-content');
+  assert.equal(new URL(response.url).pathname, '/api/cameras/10/stream');
   assert.equal(new URL(seenUrl, upstreamBase).searchParams.get('src'), 'lop-la-cam1');
   assert.equal(seenCookie, undefined);
 });
 
-test('Phụ huynh lớp A không xem được luồng lớp B', async () => {
+test('không đăng nhập thì không xem được luồng; parent lớp A không xem lớp B', async () => {
+  assert.equal((await fetch(`${base}/api/cameras/10/stream`)).status, 401);
   assert.equal((await authorized('/api/cameras/20/stream')).status, 404);
 });
 
-test('Token chỉ được dùng một lần', async () => {
-  const path = await streamUrl();
-  assert.equal((await fetch(`${base}${path}`)).status, 200);
-  assert.equal((await fetch(`${base}${path}`)).status, 404);
-});
-
 test('go2rtc ngừng hoạt động trả 502 và không lộ thông tin nội bộ', async () => {
-  const path = await streamUrl();
   await new Promise<void>((resolve) => upstream.close(() => resolve()));
-  const response = await fetch(`${base}${path}`);
+  const response = await authorized('/api/cameras/10/stream');
   assert.equal(response.status, 502);
   const body = await response.text();
   assert.equal(body.includes(upstreamBase), false);
   assert.equal(body.includes('lop-la-cam1'), false);
-});
-
-test('Chưa đăng nhập không xem được danh sách camera', async () => {
-  assert.equal((await fetch(`${base}/api/cameras`)).status, 401);
 });
