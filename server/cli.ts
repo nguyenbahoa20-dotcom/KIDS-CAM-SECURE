@@ -35,8 +35,8 @@ export async function createUser(input: CreateUserInput): Promise<number> {
     }
     const passwordHash = await hashPassword(input.password);
     const user = await client.query(
-      'INSERT INTO users (email, password_hash, role) VALUES ($1, $2, $3) RETURNING id',
-      [email, passwordHash, input.role],
+      'INSERT INTO users (email, password_hash, role, name) VALUES ($1, $2, $3, $4) RETURNING id',
+      [email, passwordHash, input.role, input.name || null],
     );
     const userId = Number(user.rows[0].id);
     if (input.role === 'parent') {
