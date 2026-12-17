@@ -4,6 +4,17 @@
 api:
   listen: "127.0.0.1:1984"
 
+# Kids-Cam chỉ cần API loopback để chuyển MP4 đã xác thực.
+# Tắt các listener phát lại riêng để tránh vô tình mở RTSP/WebRTC ra LAN.
+rtsp:
+  listen: ""
+
+webrtc:
+  listen: ""
+
+srtp:
+  listen: ""
+
 streams:
   la1-cam1:
     - rtsp://USER:PASSWORD@192.168.1.10:554/stream1

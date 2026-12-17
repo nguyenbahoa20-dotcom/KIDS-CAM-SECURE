@@ -9,3 +9,4 @@ coverage/
 !.env.example
 .npm-cache/
 go2rtc.yaml
+.pilot-server.pid

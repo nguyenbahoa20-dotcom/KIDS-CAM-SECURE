@@ -85,21 +85,15 @@ test('lời mời một lần kích hoạt phụ huynh và chỉ cấp quyền t
   assert.deepEqual(await cameras.json(), [{ id: 1, name: 'Camera Lá', classId: 1 }]);
 });
 
-test('tài khoản phụ huynh hiện có thêm được trẻ; thu hồi liên kết chặn token stream đang chờ', async () => {
+test('tài khoản phụ huynh hiện có thêm được trẻ; thu hồi liên kết dừng luồng đang mở', async () => {
   await pool.query("INSERT INTO children (name, class_id) VALUES ('Bé thứ hai', 2)");
   const added = await adminRequest('/api/admin/invitations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Parent test', email: 'parent@test.invalid', childIds: [2] }) });
   assert.equal(added.status, 200);
   assert.deepEqual(await added.json(), { linked: true, addedChildren: 1 });
-  const pendingResponse = await fetch(`${base}/api/cameras/2/stream`, { headers: { Cookie: parentCookie } });
-  assert.equal(pendingResponse.status, 200);
-  const pending = await pendingResponse.json() as { url: string };
-  const activeResponsePromise = fetch(`${base}${pending.url}`);
+  const activeResponsePromise = fetch(`${base}/api/cameras/2/stream`, { headers: { Cookie: parentCookie } });
   await streamStarted;
   const activeResponse = await activeResponsePromise;
-  const nextPendingResponse = await fetch(`${base}/api/cameras/2/stream`, { headers: { Cookie: parentCookie } });
-  const nextPending = await nextPendingResponse.json() as { url: string };
   assert.equal((await adminRequest('/api/admin/parents/2/children/2', { method: 'DELETE' })).status, 204);
-  assert.equal((await fetch(`${base}${nextPending.url}`)).status, 404);
   await streamClosed;
   await assert.rejects(() => activeResponse.arrayBuffer());
   const visible = await fetch(`${base}/api/cameras`, { headers: { Cookie: parentCookie } });

@@ -48,5 +48,5 @@ export { app };
 await initDb();
 if (process.env.NODE_ENV !== 'test') {
   await assertSingleSchoolInstallation();
-  app.listen(config.port, () => console.log(`Máy chủ đang chạy tại cổng ${config.port}`));
+  app.listen(config.port, config.host, () => console.log(`Máy chủ đang chạy tại http://${config.host}:${config.port}`));
 }

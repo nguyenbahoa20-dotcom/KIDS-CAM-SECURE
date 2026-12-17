@@ -6,6 +6,7 @@ type SchoolClass = { id: number; name: string };
 type Camera = { id: number; name: string; classId: number; className: string; streamName: string };
 type Child = { id: number; name: string; classId: number; className: string };
 type Parent = { id: number; email: string; name: string; status: 'invited' | 'active' | 'disabled'; children: Array<{ id: number; name: string; className: string }> };
+type AccessLog = { id: number; user_id: number | null; action: string; target: string; allowed: boolean; created_at: string };
 
 const inputClass = 'w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-blue-500';
 const panelClass = 'rounded-xl border border-slate-800 bg-slate-900 p-5';
@@ -15,6 +16,7 @@ export default function AdminDashboard({ viewer, onLogout }: { viewer: Viewer; o
   const [cameras, setCameras] = useState<Camera[]>([]);
   const [children, setChildren] = useState<Child[]>([]);
   const [parents, setParents] = useState<Parent[]>([]);
+  const [logs, setLogs] = useState<AccessLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -24,10 +26,10 @@ export default function AdminDashboard({ viewer, onLogout }: { viewer: Viewer; o
   const refresh = useCallback(async () => {
     setError('');
     try {
-      const [classRows, cameraRows, childRows, parentRows] = await Promise.all([
-        api('/api/admin/classes'), api('/api/admin/cameras'), api('/api/admin/children'), api('/api/admin/parents'),
+      const [classRows, cameraRows, childRows, parentRows, logRows] = await Promise.all([
+        api('/api/admin/classes'), api('/api/admin/cameras'), api('/api/admin/children'), api('/api/admin/parents'), api('/api/admin/logs'),
       ]);
-      setClasses(classRows); setCameras(cameraRows); setChildren(childRows); setParents(parentRows);
+      setClasses(classRows); setCameras(cameraRows); setChildren(childRows); setParents(parentRows); setLogs(logRows);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Không tải được dữ liệu quản trị.'); }
     finally { setLoading(false); }
   }, []);
@@ -110,6 +112,10 @@ export default function AdminDashboard({ viewer, onLogout }: { viewer: Viewer; o
         <section className={panelClass}><h2 className="font-medium">Mời phụ huynh</h2><p className="mt-1 text-xs text-slate-400">Một tài khoản có thể liên kết nhiều trẻ; nhiều phụ huynh có thể cùng liên kết một trẻ.</p><form onSubmit={createInvite} className="mt-4 grid gap-3 md:grid-cols-3"><input required maxLength={100} name="name" placeholder="Họ tên phụ huynh" className={inputClass} /><input required maxLength={254} type="email" name="email" placeholder="Email đăng nhập" className={inputClass} /><button disabled={selectedChildren.length === 0} className="rounded-lg bg-blue-600 px-4 py-2 text-sm disabled:opacity-40">Tạo lời mời</button><div className="md:col-span-3"><p className="mb-2 text-sm">Chọn hồ sơ trẻ được phép xem</p>{children.length === 0 ? <p className="text-sm text-amber-200">Thêm hồ sơ trẻ trước.</p> : <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{children.map(child => <label key={child.id} className="flex items-center gap-2 rounded-lg border border-slate-800 p-2 text-sm"><input type="checkbox" checked={selectedChildren.includes(child.id)} onChange={event => setSelectedChildren(list => event.target.checked ? [...list, child.id] : list.filter(id => id !== child.id))} /><span>{child.name} <span className="text-slate-400">· {child.className}</span></span></label>)}</div>}</div></form></section>
         <section className={panelClass}><h2 className="font-medium">Danh sách camera ({cameras.length})</h2><div className="mt-3 divide-y divide-slate-800">{cameras.map(camera => <div key={camera.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><span><strong>{camera.name}</strong><span className="ml-2 text-slate-400">{camera.className}</span><span className="ml-2 font-mono text-xs text-slate-500">{camera.streamName}</span></span><button onClick={() => void deleteCamera(camera)} className="text-red-300 underline">Xóa</button></div>)}{!cameras.length && <p className="py-3 text-sm text-slate-400">Chưa có camera.</p>}</div></section>
         <section className={panelClass}><h2 className="font-medium">Tài khoản phụ huynh ({parents.length})</h2><div className="mt-3 divide-y divide-slate-800">{parents.map(parent => <div key={parent.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-sm font-medium">{parent.name || parent.email} <span className="ml-2 rounded bg-slate-800 px-2 py-1 text-xs text-slate-300">{parent.status === 'active' ? 'Đang hoạt động' : parent.status === 'invited' ? 'Chờ kích hoạt' : 'Đã thu hồi'}</span></p><p className="mt-1 text-xs text-slate-400">{parent.email}</p><div className="mt-2 flex flex-wrap gap-2">{parent.children.map(child => <span key={child.id} className="inline-flex items-center gap-2 rounded bg-slate-800 px-2 py-1 text-xs">{child.name} · {child.className}{parent.status !== 'disabled' && <button aria-label={`Thu hồi ${child.name}`} onClick={() => void revokeChild(parent, child)} className="text-red-300 underline">Thu hồi</button>}</span>)}{!parent.children.length && <span className="text-xs text-slate-500">Chưa liên kết hồ sơ trẻ</span>}</div></div><div className="flex gap-3 text-sm">{parent.status === 'invited' && <button onClick={() => void renewInvite(parent.id)} className="text-blue-300 underline">Tạo link mới</button>}{parent.status !== 'disabled' && <button onClick={() => void disableParent(parent)} className="text-red-300 underline">Thu hồi tài khoản</button>}</div></div>)}{!parents.length && <p className="py-3 text-sm text-slate-400">Chưa có phụ huynh.</p>}</div></section>
+        <section className={panelClass}>
+          <div className="flex items-center justify-between gap-3"><div><h2 className="font-medium">Nhật ký truy cập gần đây</h2><p className="mt-1 text-xs text-slate-400">Tối đa 100 sự kiện gần nhất; không ghi URL RTSP hay mật khẩu.</p></div><button onClick={() => void refresh()} className="rounded-lg border border-slate-700 px-3 py-2 text-sm">Tải lại</button></div>
+          <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm"><thead className="text-xs text-slate-400"><tr><th className="py-2 pr-3">Thời gian</th><th className="py-2 pr-3">Tài khoản</th><th className="py-2 pr-3">Sự kiện</th><th className="py-2 pr-3">Đối tượng</th><th className="py-2">Kết quả</th></tr></thead><tbody className="divide-y divide-slate-800">{logs.map(log => <tr key={log.id}><td className="py-2 pr-3 whitespace-nowrap">{new Date(log.created_at).toLocaleString('vi-VN')}</td><td className="py-2 pr-3">{log.user_id ? `#${log.user_id}` : 'Không xác định'}</td><td className="py-2 pr-3">{log.action}</td><td className="py-2 pr-3 font-mono text-xs">{log.target}</td><td className={`py-2 ${log.allowed ? 'text-emerald-300' : 'text-red-300'}`}>{log.allowed ? 'Cho phép' : 'Từ chối'}</td></tr>)}{!logs.length && <tr><td colSpan={5} className="py-5 text-center text-slate-400">Chưa có sự kiện.</td></tr>}</tbody></table></div>
+        </section>
       </>}
     </div>
   </main>;

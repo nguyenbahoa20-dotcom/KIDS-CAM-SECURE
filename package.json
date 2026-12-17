@@ -8,6 +8,7 @@
     "dev:server": "tsx server/index.ts",
     "start": "tsx server/index.ts",
     "db:init": "tsx server/init-db.ts",
+    "school:init": "tsx server/init-school.ts",
     "admin:create": "tsx server/cli.ts",
     "parent:create": "tsx server/cli.ts",
     "build": "vite build",

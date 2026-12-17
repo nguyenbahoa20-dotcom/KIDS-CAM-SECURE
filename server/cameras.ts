@@ -1,37 +1,89 @@
-import { randomBytes } from 'node:crypto';
-import type { Express } from 'express';
+import type { Express, Request, Response } from 'express';
+import { pipeline } from 'node:stream/promises';
+import { Readable } from 'node:stream';
 import { pool } from './db.js';
 import { requireAuth } from './auth.js';
 import { canViewCamera } from './access.js';
 import { config } from './config.js';
 import { recordAccess } from './audit.js';
-import { pipeline } from 'node:stream/promises';
 
-const tokenLifetimeMs = 60_000;
-const maxPendingStreamTokens = 500;
-const streamTokens = new Map<string, { userId: number; cameraId: number; expiresAt: number }>();
 type ActiveStream = { cameraId: number; controller: AbortController };
 const activeStreams = new Map<number, Set<ActiveStream>>();
+const maxStreamsPerUser = 4;
+const maxStreamsPerServer = 100;
+
+function streamCount(): number {
+  let count = 0;
+  for (const streams of activeStreams.values()) count += streams.size;
+  return count;
+}
 
 export function revokeStreamsForUser(userId: number): void {
-  for (const [token, stream] of streamTokens) if (stream.userId === userId) streamTokens.delete(token);
   for (const stream of activeStreams.get(userId) ?? []) stream.controller.abort();
-  activeStreams.delete(userId);
 }
 
 export function revokeStreamsForCamera(cameraId: number): void {
-  for (const [token, stream] of streamTokens) if (stream.cameraId === cameraId) streamTokens.delete(token);
-  for (const [userId, controllers] of activeStreams) {
-    for (const stream of controllers) {
-      if (stream.cameraId === cameraId) stream.controller.abort();
-    }
-    if (!controllers.size) activeStreams.delete(userId);
+  for (const [userId, streams] of activeStreams) {
+    for (const stream of streams) if (stream.cameraId === cameraId) stream.controller.abort();
   }
 }
 
-function removeExpiredStreamTokens(now: number): void {
-  for (const [token, item] of streamTokens) {
-    if (item.expiresAt <= now) streamTokens.delete(token);
+async function copyUpstreamStream(req: Request, res: Response, cameraId: number, userId: number): Promise<void> {
+  if (!config.cameraStreamBase) { res.sendStatus(502); return; }
+  const userStreams = activeStreams.get(userId) ?? new Set<ActiveStream>();
+  if (userStreams.size >= maxStreamsPerUser || streamCount() >= maxStreamsPerServer) {
+    res.status(429).json({ error: 'Đã đạt giới hạn luồng camera đang mở.' });
+    return;
+  }
+
+  const controller = new AbortController();
+  const activeStream = { cameraId, controller };
+  userStreams.add(activeStream);
+  activeStreams.set(userId, userStreams);
+  res.on('close', () => { if (!res.writableEnded) controller.abort(); });
+  let authorized = false;
+  let upstream: Awaited<ReturnType<typeof fetch>> | undefined;
+
+  try {
+    // Register the cancellable stream first so a concurrent permission revoke
+    // can always find and terminate it.
+    if (!await canViewCamera(userId, cameraId)) {
+      await recordAccess(userId, 'camera_stream', `camera:${cameraId}`, false);
+      res.sendStatus(404);
+      return;
+    }
+    const camera = await pool.query<{ rtsp_ref: string }>('SELECT rtsp_ref FROM cameras WHERE id = $1', [cameraId]);
+    if (!camera.rowCount) { res.sendStatus(404); return; }
+    const upstreamUrl = new URL('/api/stream.mp4', `${config.cameraStreamBase}/`);
+    upstreamUrl.searchParams.set('src', camera.rows[0].rtsp_ref);
+    const headers = new Headers();
+    if (req.headers.range) headers.set('Range', req.headers.range);
+    upstream = await fetch(upstreamUrl, { headers, redirect: 'error', signal: controller.signal });
+    if (!upstream.ok || !upstream.body) {
+      await upstream.body?.cancel();
+      res.sendStatus(502);
+      return;
+    }
+
+    authorized = true;
+    await recordAccess(userId, 'camera_stream', `camera:${cameraId}`, true);
+    res.status(upstream.status);
+    for (const header of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified']) {
+      const value = upstream.headers.get(header);
+      if (value) res.setHeader(header, value);
+    }
+    await pipeline(Readable.fromWeb(upstream.body as import('node:stream/web').ReadableStream), res, { signal: controller.signal });
+  } catch {
+    // Audit/database failures must not leave a go2rtc request running outside
+    // the active-stream registry, where a later permission revoke can't stop it.
+    controller.abort();
+    await upstream?.body?.cancel().catch(() => undefined);
+    if (!res.headersSent) res.sendStatus(502);
+    else if (!res.destroyed) res.destroy();
+  } finally {
+    userStreams.delete(activeStream);
+    if (userStreams.size === 0 && activeStreams.get(userId) === userStreams) activeStreams.delete(userId);
+    if (authorized) void recordAccess(userId, 'camera_stream_end', `camera:${cameraId}`, true).catch(() => undefined);
   }
 }
 
@@ -51,62 +103,10 @@ export function cameraRoutes(app: Express): void {
 
   app.get('/api/cameras/:id/stream', requireAuth, async (req, res) => {
     const cameraId = Number(req.params.id);
-    if (!Number.isSafeInteger(cameraId) || cameraId <= 0 || !await canViewCamera(req.user!.id, cameraId)) {
-      await recordAccess(req.user!.id, 'camera_stream', `camera:${req.params.id}`, false);
+    if (!Number.isSafeInteger(cameraId) || cameraId <= 0) {
+      await recordAccess(req.user!.id, 'camera_stream', 'camera:invalid', false);
       return res.sendStatus(404);
     }
-    await recordAccess(req.user!.id, 'camera_stream', `camera:${cameraId}`, true);
-    if (!config.cameraStreamBase) return res.sendStatus(502);
-    const now = Date.now();
-    removeExpiredStreamTokens(now);
-    if (streamTokens.size >= maxPendingStreamTokens) {
-      return res.status(429).json({ error: 'Đang có nhiều yêu cầu xem camera. Vui lòng thử lại sau.' });
-    }
-    const token = randomBytes(32).toString('hex');
-    const expiresAt = new Date(now + tokenLifetimeMs);
-    streamTokens.set(token, { userId: req.user!.id, cameraId, expiresAt: expiresAt.getTime() });
-    const url = `/api/streams/${token}`;
-    return res.json({ url, expiresAt: expiresAt.toISOString() });
-  });
-
-  app.get('/api/streams/:token', async (req, res) => {
-    const token = streamTokens.get(req.params.token);
-    if (!token || token.expiresAt <= Date.now()) {
-      streamTokens.delete(req.params.token);
-      return res.sendStatus(404);
-    }
-    streamTokens.delete(req.params.token);
-    const controller = new AbortController();
-    const stream = { cameraId: token.cameraId, controller };
-    const userStreams = activeStreams.get(token.userId) ?? new Set<ActiveStream>();
-    userStreams.add(stream);
-    activeStreams.set(token.userId, userStreams);
-    res.on('close', () => { if (!res.writableEnded) controller.abort(); });
-    try {
-      // Recheck permission after registering the cancellable stream so a concurrent
-      // revoke can abort it even if the authorization query is already in flight.
-      if (!await canViewCamera(token.userId, token.cameraId)) return res.sendStatus(404);
-      const camera = await pool.query<{ rtsp_ref: string }>('SELECT rtsp_ref FROM cameras WHERE id = $1', [token.cameraId]);
-      if (!camera.rowCount || !config.cameraStreamBase) return res.sendStatus(502);
-      const upstreamUrl = new URL('/api/stream.mp4', `${config.cameraStreamBase}/`);
-      upstreamUrl.searchParams.set('src', camera.rows[0].rtsp_ref);
-      const upstream = await fetch(upstreamUrl, { redirect: 'error', signal: controller.signal });
-      if (!upstream.ok || !upstream.body) {
-        await upstream.body?.cancel();
-        return res.sendStatus(502);
-      }
-      res.status(upstream.status);
-      const contentType = upstream.headers.get('content-type');
-      if (contentType) res.setHeader('Content-Type', contentType);
-      const { Readable } = await import('node:stream');
-      await pipeline(Readable.fromWeb(upstream.body as import('node:stream/web').ReadableStream), res, { signal: controller.signal });
-    } catch {
-      if (!res.headersSent) res.sendStatus(502);
-      else if (!res.destroyed) res.destroy();
-    } finally {
-      const controllers = activeStreams.get(token.userId);
-      controllers?.delete(stream);
-      if (controllers?.size === 0) activeStreams.delete(token.userId);
-    }
+    return copyUpstreamStream(req, res, cameraId, req.user!.id);
   });
 }
