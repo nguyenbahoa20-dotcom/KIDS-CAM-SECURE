@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import type { Request, Response, NextFunction } from 'express';
 import { pool } from './db.js';
+import { recordAccess } from './audit.js';
 
 const cookieName = 'kidscam_session';
 const lifetimeMs = 8 * 60 * 60 * 1000;
@@ -18,12 +19,14 @@ export function authRoutes(app: import('express').Express): void {
     const user = result.rows[0];
     const valid = user ? await bcrypt.compare(password, user.password_hash) : await bcrypt.compare(password, '$2a$12$C6UzMDM.H6dfI/f/IKcEe.5M4tk7Dl8b5XQj1Z3nK5S7jYkZs4m6K');
     if (!user || !valid) {
+      await recordAccess(user ? Number(user.id) : null, 'login', 'login', false);
       const current = failures.get(email);
       if (!current || current.until <= now) failures.set(email, { count: 1, until: now + 15 * 60 * 1000 });
       else current.count++;
       return res.status(401).json({ error: 'Email hoặc mật khẩu không đúng' });
     }
     failures.delete(email);
+    await recordAccess(Number(user.id), 'login', 'login', true);
     const id = randomBytes(32).toString('hex');
     const expires = new Date(now + lifetimeMs);
     await pool.query('INSERT INTO sessions (id, user_id, expires_at) VALUES ($1, $2, $3)', [id, user.id, expires]);

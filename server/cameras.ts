@@ -4,6 +4,7 @@ import { pool } from './db.js';
 import { requireAuth } from './auth.js';
 import { canViewCamera } from './access.js';
 import { config } from './config.js';
+import { recordAccess } from './audit.js';
 
 const tokenLifetimeMs = 60_000;
 const streamTokens = new Map<string, number>();
@@ -18,14 +19,17 @@ export function cameraRoutes(app: Express): void {
           SELECT 1 FROM parent_child pc JOIN children ch ON ch.id = pc.child_id
           WHERE pc.parent_id = u.id AND ch.class_id = cam.class_id
         )) ORDER BY cam.id`, [req.user!.id]);
+    await recordAccess(req.user!.id, 'camera_list', 'cameras', true);
     res.json(result.rows);
   });
 
   app.get('/api/cameras/:id/stream', requireAuth, async (req, res) => {
     const cameraId = Number(req.params.id);
     if (!Number.isSafeInteger(cameraId) || cameraId <= 0 || !await canViewCamera(req.user!.id, cameraId)) {
+      await recordAccess(req.user!.id, 'camera_stream', `camera:${req.params.id}`, false);
       return res.sendStatus(404);
     }
+    await recordAccess(req.user!.id, 'camera_stream', `camera:${cameraId}`, true);
     if (!config.cameraStreamBase) return res.sendStatus(503);
     const token = randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + tokenLifetimeMs);
