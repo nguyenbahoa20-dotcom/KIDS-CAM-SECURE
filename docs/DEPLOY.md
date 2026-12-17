@@ -26,11 +26,10 @@ Sau khi điền `.env`, tạo schema trước khi chạy server:
 npm run db:init
 ```
 
-Sau đó tạo đúng một trường và các lớp của trường đó (CLI không tạo trường/lớp):
+Sau đó tạo đúng một trường. Tạo lớp, hồ sơ trẻ và camera trong giao diện admin sau khi khởi động:
 
 ```sql
 INSERT INTO schools (name) VALUES ('Tên trường');
-INSERT INTO classes (name, school_id) VALUES ('Lớp Lá 1', 1);
 ```
 
 Có thể chạy SQL trên bằng `psql` hoặc công cụ PostgreSQL đang dùng. Không thêm bản ghi trường thứ hai vào database này.
@@ -40,7 +39,6 @@ Mật khẩu chỉ truyền qua biến môi trường `INITIAL_PASSWORD`, không
 
 ```bash
 INITIAL_PASSWORD='mat-khau-dai-tren-12-ky-tu' npm run admin:create -- --role admin --email admin@truong.vn --name "Quản trị"
-INITIAL_PASSWORD='mat-khau-phu-huynh-12' npm run parent:create -- --role parent --email ph@example.com --name "Phụ huynh" --child "Bé An" --class 1
 ```
 
 Trên Windows PowerShell, nhập mật khẩu admin ở dấu nhắc ẩn:
@@ -53,13 +51,11 @@ Remove-Item Env:INITIAL_PASSWORD
 Remove-Variable secure
 ```
 
-## 5. Camera và go2rtc
+## 5. Camera, hồ sơ trẻ và phụ huynh
 - Địa chỉ RTSP và mật khẩu camera chỉ nằm trong file cấu hình của go2rtc trên máy chủ trường (xem `docs/go2rtc.example.yaml`). Không đưa vào repo hay cơ sở dữ liệu.
-- Mỗi camera có một tên luồng trong go2rtc. Lưu chính tên đó vào cột `rtsp_ref`:
-
-```sql
-INSERT INTO cameras (class_id, name, rtsp_ref) VALUES (1, 'Camera lớp Lá 1', 'la1-cam1');
-```
+- Đăng nhập app bằng tài khoản admin. Tạo lớp, hồ sơ trẻ, camera và nhập tên luồng go2rtc (ví dụ `la1-cam1`) trong trang quản trị. Không dán URL RTSP hoặc mật khẩu camera vào app.
+- Xác minh phụ huynh ngoài hệ thống theo hồ sơ của trường trước khi mời. Chọn trẻ được phép xem rồi tạo link kích hoạt; link chỉ hiện một lần, dùng một lần và hết hạn sau 24 giờ. Gửi qua kênh riêng đã xác minh; app không gửi email và không có đăng ký tự do.
+- Phụ huynh mở link để tự đặt mật khẩu tối thiểu 12 ký tự. Admin có thể thu hồi tài khoản; phiên đăng nhập bị vô hiệu ngay.
 
 ## 6. Chạy
 ```bash

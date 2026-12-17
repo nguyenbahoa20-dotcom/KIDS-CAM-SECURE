@@ -5,10 +5,29 @@ import { requireAuth } from './auth.js';
 import { canViewCamera } from './access.js';
 import { config } from './config.js';
 import { recordAccess } from './audit.js';
+import { pipeline } from 'node:stream/promises';
 
 const tokenLifetimeMs = 60_000;
 const maxPendingStreamTokens = 500;
 const streamTokens = new Map<string, { userId: number; cameraId: number; expiresAt: number }>();
+type ActiveStream = { cameraId: number; controller: AbortController };
+const activeStreams = new Map<number, Set<ActiveStream>>();
+
+export function revokeStreamsForUser(userId: number): void {
+  for (const [token, stream] of streamTokens) if (stream.userId === userId) streamTokens.delete(token);
+  for (const stream of activeStreams.get(userId) ?? []) stream.controller.abort();
+  activeStreams.delete(userId);
+}
+
+export function revokeStreamsForCamera(cameraId: number): void {
+  for (const [token, stream] of streamTokens) if (stream.cameraId === cameraId) streamTokens.delete(token);
+  for (const [userId, controllers] of activeStreams) {
+    for (const stream of controllers) {
+      if (stream.cameraId === cameraId) stream.controller.abort();
+    }
+    if (!controllers.size) activeStreams.delete(userId);
+  }
+}
 
 function removeExpiredStreamTokens(now: number): void {
   for (const [token, item] of streamTokens) {
@@ -57,12 +76,21 @@ export function cameraRoutes(app: Express): void {
       return res.sendStatus(404);
     }
     streamTokens.delete(req.params.token);
+    const controller = new AbortController();
+    const stream = { cameraId: token.cameraId, controller };
+    const userStreams = activeStreams.get(token.userId) ?? new Set<ActiveStream>();
+    userStreams.add(stream);
+    activeStreams.set(token.userId, userStreams);
+    res.on('close', () => { if (!res.writableEnded) controller.abort(); });
     try {
+      // Recheck permission after registering the cancellable stream so a concurrent
+      // revoke can abort it even if the authorization query is already in flight.
+      if (!await canViewCamera(token.userId, token.cameraId)) return res.sendStatus(404);
       const camera = await pool.query<{ rtsp_ref: string }>('SELECT rtsp_ref FROM cameras WHERE id = $1', [token.cameraId]);
       if (!camera.rowCount || !config.cameraStreamBase) return res.sendStatus(502);
       const upstreamUrl = new URL('/api/stream.mp4', `${config.cameraStreamBase}/`);
       upstreamUrl.searchParams.set('src', camera.rows[0].rtsp_ref);
-      const upstream = await fetch(upstreamUrl, { redirect: 'error' });
+      const upstream = await fetch(upstreamUrl, { redirect: 'error', signal: controller.signal });
       if (!upstream.ok || !upstream.body) {
         await upstream.body?.cancel();
         return res.sendStatus(502);
@@ -71,10 +99,14 @@ export function cameraRoutes(app: Express): void {
       const contentType = upstream.headers.get('content-type');
       if (contentType) res.setHeader('Content-Type', contentType);
       const { Readable } = await import('node:stream');
-      Readable.fromWeb(upstream.body as import('node:stream/web').ReadableStream).pipe(res);
+      await pipeline(Readable.fromWeb(upstream.body as import('node:stream/web').ReadableStream), res, { signal: controller.signal });
     } catch {
       if (!res.headersSent) res.sendStatus(502);
-      else res.destroy();
+      else if (!res.destroyed) res.destroy();
+    } finally {
+      const controllers = activeStreams.get(token.userId);
+      controllers?.delete(stream);
+      if (controllers?.size === 0) activeStreams.delete(token.userId);
     }
   });
 }

@@ -16,9 +16,11 @@ export function authRoutes(app: import('express').Express): void {
     const now = Date.now();
     const limit = failures.get(email);
     if (limit && limit.until > now && limit.count >= 5) return res.status(401).json({ error: 'Email hoặc mật khẩu không đúng' });
-    const result = await pool.query('SELECT id, email, password_hash, role FROM users WHERE email = $1', [email]);
+    const result = await pool.query('SELECT id, email, password_hash, role, status, name FROM users WHERE email = $1', [email]);
     const user = result.rows[0];
-    const valid = user ? await bcrypt.compare(password, user.password_hash) : await bcrypt.compare(password, '$2a$12$C6UzMDM.H6dfI/f/IKcEe.5M4tk7Dl8b5XQj1Z3nK5S7jYkZs4m6K');
+    const valid = user?.status === 'active'
+      ? await bcrypt.compare(password, user.password_hash)
+      : await bcrypt.compare(password, '$2a$12$C6UzMDM.H6dfI/f/IKcEe.5M4tk7Dl8b5XQj1Z3nK5S7jYkZs4m6K');
     if (!user || !valid) {
       recordLoginIpFailure(req.ip ?? 'unknown');
       await recordAccess(user ? Number(user.id) : null, 'login', 'login', false);
@@ -34,7 +36,7 @@ export function authRoutes(app: import('express').Express): void {
     const expires = new Date(now + lifetimeMs);
     await pool.query('INSERT INTO sessions (id, user_id, expires_at) VALUES ($1, $2, $3)', [id, user.id, expires]);
     res.cookie(cookieName, signSessionId(id), { httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production', expires, path: '/' });
-    return res.json({ id: user.id, email: user.email, role: user.role });
+    return res.json({ id: user.id, email: user.email, role: user.role, name: user.name });
   });
   app.post('/api/auth/logout', async (req, res) => {
     const sid = verifySessionCookie(req.cookies?.[cookieName]);
@@ -49,7 +51,7 @@ declare global { namespace Express { interface Request { user?: { id: number; em
 export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   const id = verifySessionCookie(req.cookies?.[cookieName]);
   if (!id) { res.sendStatus(401); return; }
-  const result = await pool.query('SELECT u.id, u.email, u.role, u.name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = $1 AND s.expires_at > now()', [id]);
+  const result = await pool.query("SELECT u.id, u.email, u.role, u.name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = $1 AND s.expires_at > now() AND u.status = 'active'", [id]);
   if (!result.rowCount) { res.sendStatus(401); return; }
   req.user = result.rows[0]; next();
 }

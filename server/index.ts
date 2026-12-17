@@ -8,6 +8,7 @@ import { assertSingleSchoolInstallation, initDb } from './db.js';
 import { authRoutes } from './auth.js';
 import { cameraRoutes } from './cameras.js';
 import { auditRoutes } from './audit.js';
+import { adminRoutes } from './admin.js';
 import { securityHeaders } from './security.js';
 
 const app = express();
@@ -19,6 +20,7 @@ app.get('/api/health', (_req, res) => res.json({ ok: true }));
 authRoutes(app);
 cameraRoutes(app);
 auditRoutes(app);
+adminRoutes(app);
 
 // Keep API failures as JSON and prevent unknown API URLs falling through to the SPA.
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Không tìm thấy API.' }));
